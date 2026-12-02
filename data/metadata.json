@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-12-02",
   "enGeneratedAt": "2026-11-19",
   "tcGeneratedAt": "2026-11-19",
   "cla": {
@@ -9,8 +9,8 @@
       "count": 93
     },
     "en": {
-      "generatedAt": "2026-11-16",
-      "count": 78
+      "generatedAt": "2026-12-02",
+      "count": 80
     },
     "tc": {
       "generatedAt": "2026-11-23",
@@ -52,5 +52,5 @@
     "arknights.wiki.gg",
     "金山文档·繁中卡池统计表（AirScript 云端读取）"
   ],
-  "operatorCount": 235
+  "operatorCount": 237
 }

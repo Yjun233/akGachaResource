@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-16",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.6.0",
+  "generatedAt": "2026-12-02",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.10.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20231024_classic_0001": {
@@ -2861,6 +2861,94 @@
         }
       ],
       "scName": "常驻中坚寻访65",
+      "enName": null
+    },
+    "20261201_classic_0066": {
+      "type": "classic",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-15",
+      "upOperators": [
+        {
+          "scCharName": "安洁莉娜",
+          "charId": "char_291_aglina",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "水月",
+          "charId": "char_437_mizuki",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "白金",
+          "charId": "char_204_platnm",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "布洛卡",
+          "charId": "char_356_broca",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "燧石",
+          "charId": "char_415_flint",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访66",
+      "enName": null
+    },
+    "20261215_classic_0067": {
+      "type": "classic",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-29",
+      "upOperators": [
+        {
+          "scCharName": "艾雅法拉",
+          "charId": "char_180_amgoat",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "推进之王",
+          "charId": "char_112_siege",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "幽灵鲨",
+          "charId": "char_143_ghost",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "德克萨斯",
+          "charId": "char_102_texas",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "守林人",
+          "charId": "char_158_milu",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访67",
       "enName": null
     },
     "20231205_clafes_0001": {

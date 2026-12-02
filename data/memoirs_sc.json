@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-02",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "memoirs": [
     {
@@ -1006,6 +1006,11 @@
           "batch": 1,
           "name": "老工厂里的一支舞",
           "date": "2022-10-11"
+        },
+        {
+          "batch": 2,
+          "name": "有用无用",
+          "date": "2026-12-02"
         }
       ],
       "releaseDate": "2022-10-11"
@@ -1377,6 +1382,11 @@
           "batch": 1,
           "name": "飞进窗的羽兽",
           "date": "2023-05-22"
+        },
+        {
+          "batch": 2,
+          "name": "拂晓的乐声",
+          "date": "2026-12-02"
         }
       ],
       "releaseDate": "2023-05-22"
@@ -1629,6 +1639,11 @@
           "batch": 1,
           "name": "复还的羽兽",
           "date": "2024-01-09"
+        },
+        {
+          "batch": 2,
+          "name": "幸运口味冰激凌",
+          "date": "2026-12-02"
         }
       ],
       "releaseDate": "2024-01-09"

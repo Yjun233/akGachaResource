@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-02",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "modules": [
     {
@@ -937,6 +937,15 @@
       "date": "2025-03-07",
       "type": "X",
       "moduleId": "uniequip_002_thorn2"
+    },
+    {
+      "scCharName": "引星棘刺",
+      "charId": "char_1039_thorn2",
+      "seq": 2,
+      "name": "“边界感”",
+      "date": "2026-12-02",
+      "type": "Y",
+      "moduleId": "uniequip_003_thorn2"
     },
     {
       "scCharName": "归溟幽灵鲨",
@@ -2289,6 +2298,15 @@
       "moduleId": "uniequip_003_mostma"
     },
     {
+      "scCharName": "莫菲丝",
+      "charId": "char_4152_morphs",
+      "seq": 1,
+      "name": "低语时光",
+      "date": "2026-12-02",
+      "type": "X",
+      "moduleId": "uniequip_002_morphs"
+    },
+    {
       "scCharName": "莱伊",
       "charId": "char_4117_ray",
       "seq": 1,
@@ -2359,6 +2377,15 @@
       "date": "2025-05-01",
       "type": "Y",
       "moduleId": "uniequip_002_lemuen"
+    },
+    {
+      "scCharName": "蕾缪安",
+      "charId": "char_4193_lemuen",
+      "seq": 2,
+      "name": "胜算",
+      "date": "2026-12-02",
+      "type": "X",
+      "moduleId": "uniequip_003_lemuen"
     },
     {
       "scCharName": "薇薇安娜",
