@@ -13848,5 +13848,49 @@
         "isShop": false
       }
     ]
+  },
+  "20261204_double_0181": {
+    "scName": "常驻标准寻访181",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-04",
+    "endDate": "2026-12-18",
+    "upOperators": [
+      {
+        "scCharName": "阿斯卡纶",
+        "charId": "char_4132_ascln",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "维娜·维多利亚",
+        "charId": "char_1019_siege2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "晓歌",
+        "charId": "char_497_ctable",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "裁度",
+        "charId": "char_4155_talr",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "雪猎",
+        "charId": "char_4211_snhunt",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }

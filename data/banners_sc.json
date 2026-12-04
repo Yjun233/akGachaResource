@@ -15190,5 +15190,81 @@
         "isShop": false
       }
     ]
+  },
+  "20261202_single_jqhxy": {
+    "scName": "惊奇幻想夜",
+    "enName": null,
+    "type": "single",
+    "startDate": "2026-12-02",
+    "endDate": "2026-12-16",
+    "upOperators": [
+      {
+        "scCharName": "莫菲丝",
+        "charId": "char_4152_morphs",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "罗兰",
+        "charId": "char_4240_roland",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "杏仁",
+        "charId": "char_4105_almond",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "rerunKind": null,
+    "canRerun": false
+  },
+  "20261203_double_0199": {
+    "scName": "常驻标准寻访199",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-03",
+    "endDate": "2026-12-17",
+    "upOperators": [
+      {
+        "scCharName": "仇白",
+        "charId": "char_4082_qiubai",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "司霆惊蛰",
+        "charId": "char_1043_leizi2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "阿兰娜",
+        "charId": "char_4178_alanna",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "蒂比",
+        "charId": "char_4191_tippi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }
