@@ -15220,8 +15220,8 @@
         "isShop": false
       }
     ],
-    "rerunKind": null,
-    "canRerun": false
+    "rerunKind": "首发",
+    "canRerun": true
   },
   "20261203_double_0199": {
     "scName": "常驻标准寻访199",
