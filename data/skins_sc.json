@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-12-05",
   "source": "https://prts.wiki",
   "skins": [
     {
@@ -2133,6 +2133,14 @@
           "end": "2025-12-19",
           "note": "",
           "longTime": false
+        },
+        {
+          "kind": "复刻",
+          "start": "2026-12-02",
+          "end": "2026-12-16",
+          "note": "",
+          "longTime": false,
+          "seq": 1
         }
       ],
       "dynamic": false,
@@ -2157,6 +2165,40 @@
           "kind": "首发",
           "start": "2025-12-05",
           "end": "2025-12-19",
+          "note": "",
+          "longTime": false
+        },
+        {
+          "kind": "复刻",
+          "start": "2026-12-02",
+          "end": "2026-12-16",
+          "note": "",
+          "longTime": false,
+          "seq": 1
+        }
+      ],
+      "dynamic": false,
+      "warnings": []
+    },
+    {
+      "scCharName": "赫拉格",
+      "charId": "char_188_helage",
+      "skinIndex": 2,
+      "name": "严霜之下",
+      "group": "冰原信使/IX",
+      "series": "冰原信使",
+      "isCrossover": false,
+      "obtain": [
+        "源石购买"
+      ],
+      "obtainRaw": "采购中心",
+      "firstPrice": 18,
+      "firstPriceUnit": null,
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-02",
+          "end": "2026-12-16",
           "note": "",
           "longTime": false
         }
@@ -8783,6 +8825,32 @@
       "warnings": []
     },
     {
+      "scCharName": "吉星",
+      "charId": "char_4203_kichi",
+      "skinIndex": 1,
+      "name": "幻梦奇境",
+      "group": "时代/LXI",
+      "series": "时代",
+      "isCrossover": false,
+      "obtain": [
+        "源石购买"
+      ],
+      "obtainRaw": "采购中心",
+      "firstPrice": 18,
+      "firstPriceUnit": null,
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-02",
+          "end": "2026-12-16",
+          "note": "",
+          "longTime": false
+        }
+      ],
+      "dynamic": false,
+      "warnings": []
+    },
+    {
       "scCharName": "食铁兽",
       "charId": "char_241_panda",
       "skinIndex": 1,
@@ -11694,6 +11762,14 @@
           "note": "",
           "longTime": false,
           "seq": 1
+        },
+        {
+          "kind": "复刻",
+          "start": "2026-12-02",
+          "end": "2026-12-16",
+          "note": "",
+          "longTime": false,
+          "seq": 2
         }
       ],
       "dynamic": false,
