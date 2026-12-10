@@ -13320,5 +13320,172 @@
         "isShop": false
       }
     ]
+  },
+  "20261201_double_0169": {
+    "scName": "常驻标准寻访169",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-15",
+    "upOperators": [
+      {
+        "scCharName": "锏",
+        "charId": "char_4116_blkkgt",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "涤火杰西卡",
+        "charId": "char_1034_jesca2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "烈夏",
+        "charId": "char_194_leto",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "小满",
+        "charId": "char_4122_grabds",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "历阵锐枪芬",
+        "charId": "char_1036_fang2",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261201_joint_0022": {
+    "scName": "联合行动22",
+    "enName": null,
+    "type": "joint",
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-15",
+    "upOperators": [
+      {
+        "scCharName": "妮芙",
+        "charId": "char_4146_nymph",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "娜仁图亚",
+        "charId": "char_4138_narant",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "蕾缪安",
+        "charId": "char_4193_lemuen",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "娜斯提",
+        "charId": "char_4212_nasti",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "玫拉",
+        "charId": "char_4006_melnte",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "杏仁",
+        "charId": "char_4105_almond",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "阿罗玛",
+        "charId": "char_446_aroma",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "衡沙",
+        "charId": "char_4140_lasher",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "特克诺",
+        "charId": "char_4164_tecno",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "折桠",
+        "charId": "char_4207_branch",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261215_double_0170": {
+    "scName": "常驻标准寻访170",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-15",
+    "endDate": "2026-12-29",
+    "upOperators": [
+      {
+        "scCharName": "白铁",
+        "charId": "char_4072_ironmn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "烛煌",
+        "charId": "char_1040_blaze2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "火哨",
+        "charId": "char_493_firwhl",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "晓歌",
+        "charId": "char_497_ctable",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "风絮",
+        "charId": "char_4222_taraxa",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-12-11",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -1362,6 +1362,21 @@
           "kind": "首发",
           "start": "2026-04-22",
           "end": "2026-05-06",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "折桠",
+      "charId": "char_4207_branch",
+      "skinIndex": 1,
+      "name": "擷香靄",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-08",
+          "end": "2026-12-22",
           "note": "",
           "longTime": false
         }

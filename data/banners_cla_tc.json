@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-23",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.4.0",
+  "generatedAt": "2026-12-11",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.8.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20240222_classic_0001": {
@@ -2509,6 +2509,50 @@
         }
       ],
       "scName": "常驻中坚寻访57",
+      "enName": null
+    },
+    "20261210_classic_0058": {
+      "type": "classic",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-24",
+      "upOperators": [
+        {
+          "scCharName": "阿",
+          "charId": "char_225_haak",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "远牙",
+          "charId": "char_430_fartth",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "空",
+          "charId": "char_101_sora",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "格劳克斯",
+          "charId": "char_326_glacus",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "蚀清",
+          "charId": "char_489_serum",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访58",
       "enName": null
     },
     "20240404_clafes_0001": {

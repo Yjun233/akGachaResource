@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-16",
-  "dataVersion": "Stream://torappu-data/v079/rel79.0\nChange:128540 on 2026/11/13\nVersionControl:79.4.0",
+  "generatedAt": "2026-12-11",
+  "dataVersion": "Stream://torappu-data/v080/rel80.0\nChange:130334 on 2026/12/04\nVersionControl:80.2.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20230406_classic_0001": {
@@ -3433,6 +3433,50 @@
         }
       ],
       "scName": "常驻中坚寻访78",
+      "enName": null
+    },
+    "20261210_classic_0079": {
+      "type": "classic",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-24",
+      "upOperators": [
+        {
+          "scCharName": "嵯峨",
+          "charId": "char_362_saga",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "赫拉格",
+          "charId": "char_188_helage",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "守林人",
+          "charId": "char_158_milu",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "风丸",
+          "charId": "char_4016_kazema",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "濯尘芙蓉",
+          "charId": "char_1024_hbisc2",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访79",
       "enName": null
     },
     "20230518_clafes_0001": {
