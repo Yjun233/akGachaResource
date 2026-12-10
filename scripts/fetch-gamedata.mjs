@@ -15,13 +15,17 @@
  * 输出：
  *   data/banners_cla_<server>.json   常驻中坚寻访 + 中坚甄选（**单独一个文件**，不与
  *                                    `banners_<server>.json` 混写；站点侧合并）
+ *   data/banners_oth_<server>.json   联动寻访 + 跨年欢庆·标准/中坚（同样单独一个文件；
+ *                                    **不填干员**，站点侧合并并显示「—」）
  *   data/modules_<server>.json       干员模组（三服）
  *   data/memoirs_<server>.json       干员密录（三服）
  *   data/skins_<server>.json         干员皮肤（**只有 en / tw**；国服由 fetch-skins.mjs 出）
- *   data/metadata.json 的 `cla` 键     中坚元信息的**镜像**：`{ source, sc|en|tc: { generatedAt, count } }`
- *                                    —— 站点左栏「中坚数据更新」读它。内容一致就不写盘。
- *                                    ⚠️ 三个 fetch-data 脚本构造 metadata 时是**全新对象**，
- *                                    所以它们各自把 `cla` 原样沿用（不然会被抹掉）。
+ *   data/metadata.json 的 `cla` / `oth` 键
+ *                                    中坚 / 其他寻访元信息的**镜像**：
+ *                                    `{ source, sc|en|tc: { generatedAt, count } }`
+ *                                    —— `cla` 供站点左栏「中坚数据更新」展示，两者都参与缓存版本号。
+ *                                    内容一致就不写盘。⚠️ 三个 fetch-data 脚本构造 metadata 时是
+ *                                    **全新对象**，所以它们各自把 `cla` / `oth` 原样沿用。
  *
  * 口径的**权威说明**在 `akGachaDocs/resource/官方解包数据（ArknightsGamedata）预研.md`
  * （实测数字、字段语义、目标工作流 §9）。本文件只实现，不再重复论证。
@@ -29,7 +33,7 @@
  * 用法：
  *   node scripts/fetch-gamedata.mjs --check            只对撞、不落盘
  *       中坚的对撞对象 = **站点实际用的那一套**（`banners_<srv>.json` 合并 `banners_cla_<srv>.json`）；
- *       extras 的对撞对象 = 已落盘的 `modules_/memoirs_/skins_<srv>.json`。
+ *       其他寻访 / extras 的对撞对象 = 已落盘的 `banners_oth_/modules_/memoirs_/skins_<srv>.json`。
  *       正常都应是 0 差异。⚠️ 接入前（2026-10-06 之前）它比的是 **wiki 抓到的中坚** ——
  *       那轮实测结果留档在 `akGachaDocs/resource/官方解包数据（ArknightsGamedata）预研.md` §4。
  *   node scripts/fetch-gamedata.mjs --check --dump     对撞 + 打印抽出来的中坚 JSON
@@ -37,7 +41,7 @@
  *
  * 常用选项：
  *   --servers sc,en,tc   只处理指定服务器（默认三服）
- *   --only mid|extras    只做其中一块（默认 all = 两块都做）
+ *   --only mid|extras|other  只做其中一块（默认 all = 三块都做）
  *   --local <dir>        从本地解包仓库副本读**全部**表（完全不联网）
  *   --local-names <dir>  只把 `character_table.json` 走本地、其余走网络
  *                        （本地开发的常用姿势：jsDelivr **供不了 21MB 的 character_table**，见下）
@@ -59,11 +63,15 @@ import {
   SERVER_DIR,
   MID_TYPES,
   MID_LABEL,
+  OTHER_TYPES,
+  OTHER_LABEL,
   readDataVersion,
   loadTable,
   loadNames,
   extractMid,
+  extractOther,
   toBannerMap,
+  toOtherBannerMap,
   tzOf,
 } from './lib/gamedata.mjs';
 import { extractModules, extractMemoirs, extractSkins, WINDOW_DAYS } from './lib/gamedata-extras.mjs';
@@ -105,10 +113,11 @@ const SERVERS = (valOf('--servers') || 'sc,en,tc')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-/** `--only=mid` 只抽中坚 / `--only=extras` 只抽模组密录皮肤（默认两者都做） */
+/** `--only=mid` 只抽中坚 / `--only=extras` 只抽模组密录皮肤 / `--only=other` 只抽其他寻访（默认全做） */
 const ONLY = (valOf('--only') || 'all').trim();
 const DO_MID = ONLY === 'all' || ONLY === 'mid';
 const DO_EXTRAS = ONLY === 'all' || ONLY === 'extras';
+const DO_OTHER = ONLY === 'all' || ONLY === 'other';
 
 /** 生成日 = 本地时区的今天（CI 里 TZ=Asia/Shanghai，与既有 generatedAt 口径一致） */
 const todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -153,7 +162,7 @@ function pairByDate(official, scraped) {
 }
 
 /* ---------------- 对撞报告 ---------------- */
-function report(server, version, mid, rawScraped) {
+function report(server, version, mid, rawScraped, contentDir, nameDir) {
   const scraped = Object.entries(rawScraped)
     .map(([id, b]) => ({ id, ...b }))
     .filter((b) => MID_TYPES.includes(b.type))
@@ -280,14 +289,16 @@ async function putStable(name, key, arr, source) {
   return true;
 }
 
-/** 与已落盘的同名文件逐条比（`--check` 用）；文件还没有就跳过（= 首次产出） */
+/** 与已落盘的同名文件逐条比（`--check` 用）；文件还没有就跳过（= 首次产出）。
+ *  `arr` 既可能是数组（extras），也可能是 `id → banner` 字典（其他寻访）。 */
 async function compareWithDisk(name, key, arr) {
   const file = path.join(DATA, name);
+  const countOf = (v) => (Array.isArray(v) ? v.length : Object.keys(v || {}).length);
   try {
     const old = JSON.parse(await fs.readFile(file, 'utf8'));
     const same = JSON.stringify(old[key] ?? null) === JSON.stringify(arr);
     console.log(
-      `  · ${name}：落盘 ${(old[key] || []).length} 条 vs 抽出 ${arr.length} 条 → ${same ? '一致' : '⚠️ 不一致'}`
+      `  · ${name}：落盘 ${countOf(old[key])} 条 vs 抽出 ${countOf(arr)} 条 → ${same ? '一致' : '⚠️ 不一致'}`
     );
     return same ? 0 : 1;
   } catch {
@@ -327,9 +338,12 @@ async function main() {
      这里先读旧值，是为了「只跑了部分服」（`--servers sc`）时保住另外两服。 */
   const prevMeta = CHECK ? null : await readMeta();
   const claMeta = { source: GAMEDATA_SOURCE };
+  const othMeta = { source: GAMEDATA_SOURCE };
   for (const s of CLA_SERVERS) {
     const v = prevMeta?.cla?.[s];
     claMeta[s] = { generatedAt: v?.generatedAt ?? null, count: v?.count ?? null };
+    const o = prevMeta?.oth?.[s];
+    othMeta[s] = { generatedAt: o?.generatedAt ?? null, count: o?.count ?? null };
   }
 
   /* extras 的口径白名单（`operators.json` = **参与过寻访 UP 的干员**，不是全量五六星名册）——
@@ -338,6 +352,24 @@ async function main() {
   /* 中坚的 `upOperators` 排序要用国服实装日 —— 只在真的产中坚时读 */
   const releaseOf = DO_MID ? await loadReleaseIndex() : () => null;
   if (DO_EXTRAS) console.log(`operators.json：${OP_INDEX.names.size} 位（extras 只收这些干员）`);
+
+  /** `gacha_table.json` 按目录缓存（中坚 / 其他寻访共用；国服那份还要给 en/tc 当名字基准） */
+  const gachaCache = new Map();
+  const gachaOf = async (dir) => {
+    if (!gachaCache.has(dir)) {
+      gachaCache.set(dir, await loadTable(dir, 'gacha_table.json', { local: LOCAL }));
+    }
+    return gachaCache.get(dir);
+  };
+  /* 其他寻访的展示名**以国服为准**：国际服 / 繁中服按开始日序号取国服名字，
+     否则三服的本地化名会让跨服对比对不上。国服自己也走这份，保证名字一致。 */
+  let otherRefNames = null;
+  if (DO_OTHER) {
+    const scOther = extractOther(await gachaOf(SERVER_DIR.sc), { tz: tzOf(SERVER_DIR.sc) });
+    otherRefNames = Object.fromEntries(
+      OTHER_TYPES.map((t) => [t, scOther[t].map((b) => b.scName)])
+    );
+  }
 
   let problems = 0;
   /** 国服 `uniequip_table.json` 的缓存（en / tc 的模组 `type` 也从它取，只读一次） */
@@ -357,6 +389,7 @@ async function main() {
     const tz = tzOf(contentDir);
     const nameTz = nameDir ? tzOf(nameDir) : tz;
     const file = path.join(DATA, `banners_cla_${server}.json`);
+    const fileOther = path.join(DATA, `banners_oth_${server}.json`);
     /* ⚠️ 版本号用**整段文本**（trim 过），不要只取第一行 —— 三服 `data_version.txt` 长这样：
          cn: `Stream://torappu-data/v077/rel77.0` / `Change:123576 on 2026/09/17` / `VersionControl:77.6.0`
          en: `Stream:` / `Change:` / `VersionControl:51.10.0`   ← 首行是空的！
@@ -371,12 +404,19 @@ async function main() {
     } catch {
       /* 首次产出 */
     }
+    let prevOther = null;
+    try {
+      prevOther = JSON.parse(await fs.readFile(fileOther, 'utf8'));
+    } catch {
+      /* 首次产出 */
+    }
 
     /* ⚠️ **短路**：`data_version.txt` 没变就**整段跳过** —— 连 `character_table` 都不下。
        实测 `data_version` 覆盖所有表变更（**热更新也会推进它**），所以不会漏更新。见预研 §7.1 / §9.2。
        ⚠️ 但**首次产出**时不能短路：基准是中坚文件里的版本号，而 extras 的文件可能还不存在
        （2026-10-06 接入 extras 时就踩到这个），所以再要求「本轮要产出的文件都已落盘」。 */
     let outputsReady = !DO_MID || Boolean(prev);
+    if (DO_OTHER) outputsReady = outputsReady && Boolean(prevOther);
     if (DO_EXTRAS && outputsReady) {
       for (const n of extrasFilesOf(server)) {
         try {
@@ -386,13 +426,23 @@ async function main() {
         }
       }
     }
-    if (!CHECK && !FORCE && outputsReady && prev && prev.dataVersion === version) {
+    /* 中坚 / 其他寻访共用同一个 data_version（都来自 gacha_table），取任意一份已落盘的即可 */
+    const versionAnchor = prev || prevOther;
+    if (!CHECK && !FORCE && outputsReady && versionAnchor && versionAnchor.dataVersion === version) {
       console.log(`\n${server}：data_version 未变（${verShort}），跳过`);
       /* 短路时 cla 取**文件里的真实值** —— 它才是权威，保证 metadata 与文件永远一致 */
-      claMeta[server] = {
-        generatedAt: prev.generatedAt ?? null,
-        count: Object.keys(prev.banners || {}).length,
-      };
+      if (DO_MID && prev) {
+        claMeta[server] = {
+          generatedAt: prev.generatedAt ?? null,
+          count: Object.keys(prev.banners || {}).length,
+        };
+      }
+      if (DO_OTHER && prevOther) {
+        othMeta[server] = {
+          generatedAt: prevOther.generatedAt ?? null,
+          count: Object.keys(prevOther.banners || {}).length,
+        };
+      }
       continue;
     }
     if (!CHECK && !FORCE && !outputsReady) {
@@ -402,11 +452,27 @@ async function main() {
     /* ---------------- 抽取 ---------------- */
     let mid = null;
     if (DO_MID) {
-      const gacha = await loadTable(contentDir, 'gacha_table.json', { local: LOCAL });
+      const gacha = await gachaOf(contentDir);
       mid = extractMid(gacha, await nameOf(), { releaseOf, tz });
       if (DUMP) {
-        console.log(`\n--- ${server} 抽出的前 2 条 ---`);
+        console.log(`\n--- ${server} 抽出的中坚前 2 条 ---`);
         console.log(JSON.stringify([...mid.classic.slice(0, 1), ...mid.clafes.slice(0, 1)], null, 1));
+      }
+    }
+
+    let other = null;
+    if (DO_OTHER) {
+      const gacha = await gachaOf(contentDir);
+      other = extractOther(gacha, { tz, refNames: otherRefNames });
+      if (DUMP) {
+        console.log(`\n--- ${server} 抽出的其他寻访前几条 ---`);
+        console.log(
+          JSON.stringify(
+            [...other.collab.slice(0, 1), ...other.stdnew.slice(0, 1), ...other.clanew.slice(0, 1)],
+            null,
+            1
+          )
+        );
       }
     }
 
@@ -454,7 +520,15 @@ async function main() {
         } catch {
           /* 还没有中坚文件 */
         }
-        problems += report(server, version, mid, raw);
+        problems += report(server, version, mid, raw, contentDir, nameDir);
+      }
+      if (DO_OTHER) {
+        console.log(
+          `\n  其他寻访 —— 联动 ${other.collab.length} / 跨年·标准 ${other.stdnew.length} / 跨年·中坚 ${other.clanew.length}`
+        );
+        problems += await compareWithDisk(
+          `banners_oth_${server}.json`, 'banners', toOtherBannerMap(other)
+        );
       }
       if (DO_EXTRAS) {
         console.log(
@@ -504,6 +578,37 @@ async function main() {
       }
     }
 
+    if (DO_OTHER) {
+      const banners = toOtherBannerMap(other);
+      const changed = JSON.stringify(prevOther?.banners || null) !== JSON.stringify(banners);
+      if (!changed && !FORCE) {
+        console.log(`\n${server}：其他寻访内容无变化，不写盘（data_version ${verShort}）`);
+        othMeta[server] = {
+          generatedAt: prevOther?.generatedAt ?? null,
+          count: Object.keys(banners).length,
+        };
+      } else {
+        await fs.writeFile(
+          fileOther,
+          JSON.stringify(
+            {
+              generatedAt: todayLocal,
+              dataVersion: version,
+              source: GAMEDATA_SOURCE,
+              banners,
+            },
+            null,
+            2
+          ) + '\n',
+          'utf8'
+        );
+        console.log(
+          `\n${server}：已写入 data/banners_oth_${server}.json —— 联动 ${other.collab.length} / 跨年·标准 ${other.stdnew.length} / 跨年·中坚 ${other.clanew.length}（data_version ${verShort}）`
+        );
+        othMeta[server] = { generatedAt: todayLocal, count: Object.keys(banners).length };
+      }
+    }
+
     if (DO_EXTRAS) {
       const wrote = [];
       for (const key of ['modules', 'memoirs', 'skins']) {
@@ -521,19 +626,27 @@ async function main() {
     return;
   }
 
-  /* 把中坚元信息镜像进 `metadata.json`（站点左栏「中坚数据更新」用）。
+  /* 把中坚 / 其他寻访的元信息镜像进 `metadata.json`（中坚左栏展示、两者都做缓存版本号）。
      内容一致就不写 —— 沿用本仓库「不产生空提交」的约定。 */
   if (!prevMeta) {
-    console.log('\n⚠️ metadata.json 不存在或读不出来，跳过 cla 更新');
-  } else if (JSON.stringify(prevMeta.cla || null) !== JSON.stringify(claMeta)) {
-    await fs.writeFile(
-      META_FILE,
-      JSON.stringify(orderMeta({ ...prevMeta, cla: claMeta }), null, 2) + '\n',
-      'utf8'
-    );
-    console.log('\n· metadata.json：cla 已更新（中坚元信息）');
+    console.log('\n⚠️ metadata.json 不存在或读不出来，跳过元信息更新');
   } else {
-    console.log('\n· metadata.json：cla 无变化');
+    const next = { ...prevMeta };
+    const changed = [];
+    if (DO_MID && JSON.stringify(prevMeta.cla || null) !== JSON.stringify(claMeta)) {
+      next.cla = claMeta;
+      changed.push('cla');
+    }
+    if (DO_OTHER && JSON.stringify(prevMeta.oth || null) !== JSON.stringify(othMeta)) {
+      next.oth = othMeta;
+      changed.push('oth');
+    }
+    if (changed.length) {
+      await fs.writeFile(META_FILE, JSON.stringify(orderMeta(next), null, 2) + '\n', 'utf8');
+      console.log(`\n· metadata.json：${changed.join(' / ')} 已更新`);
+    } else {
+      console.log('\n· metadata.json：无变化');
+    }
   }
 }
 

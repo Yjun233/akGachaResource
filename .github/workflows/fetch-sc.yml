@@ -72,6 +72,6 @@ jobs:
         with:
           prefix: data(sc)
           purge-files: |
-            operators.json metadata.json banners_sc.json banners_cla_sc.json
+            operators.json metadata.json banners_sc.json banners_cla_sc.json banners_oth_sc.json
             avatar_shas.json
             modules_sc.json memoirs_sc.json

@@ -42,6 +42,25 @@ export const SERVER_DIR = { sc: 'cn', en: 'en', tc: 'tw', jp: 'jp' };
 /** 中坚系列的两个 type → 展示名（与站点 `constants.js` 的 TYPE_LABEL 一致，但别跨仓 import） */
 export const MID_LABEL = { classic: '常驻中坚寻访', clafes: '中坚甄选' };
 
+/** 其他寻访的三个 type → 展示名（站点 `constants.js` 的 TYPE_LABEL 同名） */
+export const OTHER_LABEL = {
+  collab: '联动寻访',
+  stdnew: '跨年欢庆·标准',
+  clanew: '跨年欢庆·中坚',
+};
+export const OTHER_TYPES = ['collab', 'stdnew', 'clanew'];
+
+/** 站点 type ↔ 解包 `gachaRuleType` */
+const OTHER_RULE = {
+  collab: 'LINKAGE',
+  stdnew: 'ATTAIN',
+  clanew: 'CLASSIC_ATTAIN',
+};
+
+/** 联动复刻的名字后缀（`进攻·防守·战术交汇·复刻` / `…·复刻2`），用来识别同系列 */
+const RERUN_SUFFIX = /·复刻(\d*)$/;
+const stripRerun = (name) => name.replace(RERUN_SUFFIX, '');
+
 const baseUrl = () =>
   (process.env.GAMEDATA_BASE || `https://raw.githubusercontent.com/${REPO}/${REF}`).replace(/\/+$/, '');
 
@@ -400,6 +419,92 @@ export function assignIds(list) {
 export function toBannerMap({ classic, clafes }) {
   const out = {};
   for (const b of [...classic, ...clafes]) {
+    const { id, ...rest } = b;
+    out[id] = rest;
+  }
+  return out;
+}
+
+/**
+ * 从 `gacha_table.json` 抽出**其他寻访**（联动 / 跨年欢庆·标准 / 跨年欢庆·中坚）。
+ *
+ * 口径（用户 2026-12-10 定）：
+ *   · `LINKAGE` → `collab`；同名卡池按开启时间先「首发」后「复刻」，
+ *     `canRerun` 一律 `false`。同名的复刻会加 `·复刻` 后缀（`·复刻2`…）保证卡池名唯一；
+ *   · `ATTAIN` → `stdnew`；
+ *   · `CLASSIC_ATTAIN` → `clanew`，名字统一加**按时间顺序的编号后缀**（`跨年欢庆·中坚1`…）。
+ *   · 这批卡池**不填干员**（`upOperators: []`），站点显示为「—」。
+ *
+ * ⚠️ 国际服 / 繁中服的 `gachaPoolName` 是本地化的，直接落盘会让跨服对比对不上。
+ *    所以 `refNames` 传**国服**同 type 的展示名（按开始日升序），按序号对齐；
+ *    国服自己是 `null`，直接用官方名。序号对不齐时回退官方名。
+ *
+ * @param {object} gacha `gacha_table.json`
+ * @param {object} [opts]
+ * @param {number} [opts.tz] 该服时区（见 `SERVER_TZ`）
+ * @param {Record<string,string[]>|null} [opts.refNames] 国服各 type 的展示名，按开始日升序
+ * @returns {{collab: object[], stdnew: object[], clanew: object[]}} 已按开始日升序、编好 id / scName
+ */
+export function extractOther(gacha, { tz = 8, refNames = null } = {}) {
+  const pools = (gacha && gacha.gachaPoolClient) || [];
+  const out = { collab: [], stdnew: [], clanew: [] };
+
+  for (const type of OTHER_TYPES) {
+    const list = pools
+      .filter((p) => p.gachaRuleType === OTHER_RULE[type])
+      .sort((a, b) => a.openTime - b.openTime);
+    /** 联动同系列（去掉复刻后缀）出现次数 → 0=首发、1=第一次复刻… */
+    const kindCount = new Map();
+
+    list.forEach((p, i) => {
+      const official = String(p.gachaPoolName || '').trim();
+      let scName = type === 'clanew'
+        ? `${OTHER_LABEL.clanew}${i + 1}`
+        : (refNames?.[type]?.[i] || official || OTHER_LABEL[type]);
+
+      const b = {
+        type,
+        startDate: unixDate(p.openTime, tz),
+        endDate: unixDate(p.endTime, tz),
+        upOperators: [],
+      };
+
+      if (type === 'collab') {
+        const series = stripRerun(scName);
+        const prior = kindCount.get(series) || 0;
+        kindCount.set(series, prior + 1);
+        b.rerunKind = prior ? '复刻' : '首发';
+        b.canRerun = false;
+        /* 国服官方名同名；国际服/繁中服的 refName 已经带过后缀，不要再叠一次 */
+        if (prior > 0 && !RERUN_SUFFIX.test(scName)) {
+          scName = `${scName}·复刻${prior > 1 ? prior : ''}`;
+        }
+      }
+
+      b.scName = scName;
+      out[type].push(b);
+    });
+
+    assignOtherIds(out[type], type);
+  }
+
+  return out;
+}
+
+/** 其他寻访的编号：`id = YYYYMMDD_<type>_<4 位序号>`；`scName` 已在上一步定好，不再覆盖 */
+function assignOtherIds(list, type) {
+  list.forEach((b, i) => {
+    const n = i + 1;
+    b.enName = null;
+    b.id = `${b.startDate.replace(/-/g, '')}_${type}_${String(n).padStart(4, '0')}`;
+  });
+  return list;
+}
+
+/** 把 `extractOther()` 的结果摊平成 `id → banner` 的字典（= `banners_oth_<server>.json` 的形状） */
+export function toOtherBannerMap({ collab, stdnew, clanew }) {
+  const out = {};
+  for (const b of [...collab, ...stdnew, ...clanew]) {
     const { id, ...rest } = b;
     out[id] = rest;
   }

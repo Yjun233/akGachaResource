@@ -47,5 +47,5 @@ jobs:
         with:
           prefix: data(en)
           purge-files: |
-            operators.json metadata.json banners_en.json banners_cla_en.json
+            operators.json metadata.json banners_en.json banners_cla_en.json banners_oth_en.json
             modules_en.json memoirs_en.json skins_en.json

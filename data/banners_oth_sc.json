@@ -1,0 +1,161 @@
+{
+  "generatedAt": "2026-12-11",
+  "dataVersion": "Stream://torappu-data/v080/rel80.0\nChange:130334 on 2026/12/04\nVersionControl:80.2.0",
+  "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
+  "banners": {
+    "20210309_collab_0001": {
+      "type": "collab",
+      "startDate": "2021-03-09",
+      "endDate": "2021-03-23",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "进攻·防守·战术交汇",
+      "enName": null
+    },
+    "20230307_collab_0002": {
+      "type": "collab",
+      "startDate": "2023-03-07",
+      "endDate": "2023-03-21",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "砺火成锋",
+      "enName": null
+    },
+    "20240307_collab_0003": {
+      "type": "collab",
+      "startDate": "2024-03-07",
+      "endDate": "2024-03-21",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "突破，援助，任务循环",
+      "enName": null
+    },
+    "20240321_collab_0004": {
+      "type": "collab",
+      "startDate": "2024-03-21",
+      "endDate": "2024-04-04",
+      "upOperators": [],
+      "rerunKind": "复刻",
+      "canRerun": false,
+      "scName": "进攻·防守·战术交汇·复刻",
+      "enName": null
+    },
+    "20240902_collab_0005": {
+      "type": "collab",
+      "startDate": "2024-09-02",
+      "endDate": "2024-09-16",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "泰拉饭，呜呼，泰拉饭",
+      "enName": null
+    },
+    "20250904_collab_0006": {
+      "type": "collab",
+      "startDate": "2025-09-04",
+      "endDate": "2025-09-18",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "人偶的歌谣",
+      "enName": null
+    },
+    "20260601_collab_0007": {
+      "type": "collab",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-15",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "幽境狩人",
+      "enName": null
+    },
+    "20260615_collab_0008": {
+      "type": "collab",
+      "startDate": "2026-06-15",
+      "endDate": "2026-06-29",
+      "upOperators": [],
+      "rerunKind": "复刻",
+      "canRerun": false,
+      "scName": "砺火成锋·复刻",
+      "enName": null
+    },
+    "20260904_collab_0009": {
+      "type": "collab",
+      "startDate": "2026-09-04",
+      "endDate": "2026-09-18",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "石白深蓝之夜",
+      "enName": null
+    },
+    "20220101_stdnew_0001": {
+      "type": "stdnew",
+      "startDate": "2022-01-01",
+      "endDate": "2022-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·回首",
+      "enName": null
+    },
+    "20230101_stdnew_0002": {
+      "type": "stdnew",
+      "startDate": "2023-01-01",
+      "endDate": "2023-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·相逢",
+      "enName": null
+    },
+    "20240101_stdnew_0003": {
+      "type": "stdnew",
+      "startDate": "2024-01-01",
+      "endDate": "2024-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·展望",
+      "enName": null
+    },
+    "20250101_stdnew_0004": {
+      "type": "stdnew",
+      "startDate": "2025-01-01",
+      "endDate": "2025-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·愿景",
+      "enName": null
+    },
+    "20260101_stdnew_0005": {
+      "type": "stdnew",
+      "startDate": "2026-01-01",
+      "endDate": "2026-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·希冀",
+      "enName": null
+    },
+    "20231228_clanew_0001": {
+      "type": "clanew",
+      "startDate": "2023-12-28",
+      "endDate": "2024-01-11",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚1",
+      "enName": null
+    },
+    "20241226_clanew_0002": {
+      "type": "clanew",
+      "startDate": "2024-12-26",
+      "endDate": "2025-01-09",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚2",
+      "enName": null
+    },
+    "20251225_clanew_0003": {
+      "type": "clanew",
+      "startDate": "2025-12-25",
+      "endDate": "2026-01-08",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚3",
+      "enName": null
+    }
+  }
+}

@@ -61,5 +61,5 @@ jobs:
         with:
           prefix: data(tc)
           purge-files: |
-            operators.json metadata.json banners_tc.json banners_cla_tc.json
+            operators.json metadata.json banners_tc.json banners_cla_tc.json banners_oth_tc.json
             modules_tc.json memoirs_tc.json skins_tc.json

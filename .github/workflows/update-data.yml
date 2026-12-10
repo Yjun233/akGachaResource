@@ -161,13 +161,14 @@ jobs:
       # ⚠️ 皮肤 / 密录 / 模组**不在本工作流里** —— 它已拆成独立工作流 `update-extras.yml`
       #    （每周六跑一次）。那三个数据集只做国服、与卡池无关，没必要跟着周四/周五跑。
 
-      # 官方解包数据：**只补「常驻中坚寻访 + 中坚甄选」**（那两块 wiki 三个源都会漏写 / 记错进店位）。
+      # 官方解包数据：**补「常驻中坚寻访 + 中坚甄选」与「其他寻访（联动 / 跨年欢庆）」**
+      # （中坚那两块 wiki 三个源都会漏写 / 记错进店位；其他寻访主文件按口径不收）。
       # ⚠️ 脚本**自带 `data_version.txt` 短路** —— 各服版本没变时只下 3 个几十字节的版本文件就返回，
       #    不会每次白拉 `character_table`（19MB）。
       # ⚠️ CI 里 `raw.githubusercontent.com` 可直连（本机那个 HTTP_PROXY 不在 runner 上），
       #    所以**不需要**设 `GAMEDATA_BASE`。
       # ⚠️ 排在国服 / 国际服 / 繁中服**之后**：它读 `operators.json` 当 extras 的干员白名单。
-      - name: 抓取官方解包数据（中坚 + 模组 / 密录 / 皮肤）
+      - name: 抓取官方解包数据（中坚 / 其他寻访 + 模组 / 密录 / 皮肤）
         continue-on-error: true
         run: npm run build:gamedata
 
@@ -175,7 +176,8 @@ jobs:
       # ⚠️ 清单要覆盖**本工作流会改动的每一份** data/*.json：
       #    · 国服脚本产 operators.json / banners_sc.json / metadata.json；
       #    · 国际服 / 繁中服脚本产 banners_{en,tc}.json 并写回 operators.json / metadata.json；
-      #    · gamedata 产 banners_cla_*.json 与（`--only=all` 含 extras）skins_en/tc、memoirs_*、modules_*；
+      #    · gamedata 产 banners_cla_*.json、banners_oth_*.json 与（`--only=all` 含 extras）
+      #      skins_en/tc、memoirs_*、modules_*；
       #    · 头像 `npm run build:avatars` 产 avatars/**（不走 CDN purge，是图片文件）。
       #    （sc 皮肤不在此列 —— 它由 update-extras.yml 的 build:skins 负责刷新。）
       - uses: ./.github/actions/commit-and-purge
@@ -186,6 +188,7 @@ jobs:
             avatar_shas.json
             banners_sc.json banners_en.json banners_tc.json
             banners_cla_sc.json banners_cla_en.json banners_cla_tc.json
+            banners_oth_sc.json banners_oth_en.json banners_oth_tc.json
             modules_sc.json modules_en.json modules_tc.json
             memoirs_sc.json memoirs_en.json memoirs_tc.json
             skins_en.json skins_tc.json

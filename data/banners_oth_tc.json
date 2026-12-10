@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-11",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.8.0",
+  "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
+  "banners": {
+    "20210909_collab_0001": {
+      "type": "collab",
+      "startDate": "2021-09-09",
+      "endDate": "2021-09-23",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "进攻·防守·战术交汇",
+      "enName": null
+    },
+    "20231212_collab_0002": {
+      "type": "collab",
+      "startDate": "2023-12-12",
+      "endDate": "2023-12-26",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "砺火成锋",
+      "enName": null
+    },
+    "20241218_collab_0003": {
+      "type": "collab",
+      "startDate": "2024-12-18",
+      "endDate": "2025-01-01",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "突破，援助，任务循环",
+      "enName": null
+    },
+    "20250101_collab_0004": {
+      "type": "collab",
+      "startDate": "2025-01-01",
+      "endDate": "2025-01-15",
+      "upOperators": [],
+      "rerunKind": "复刻",
+      "canRerun": false,
+      "scName": "进攻·防守·战术交汇·复刻",
+      "enName": null
+    },
+    "20250603_collab_0005": {
+      "type": "collab",
+      "startDate": "2025-06-03",
+      "endDate": "2025-06-17",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "泰拉饭，呜呼，泰拉饭",
+      "enName": null
+    },
+    "20260401_collab_0006": {
+      "type": "collab",
+      "startDate": "2026-04-01",
+      "endDate": "2026-04-15",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "人偶的歌谣",
+      "enName": null
+    },
+    "20221013_stdnew_0001": {
+      "type": "stdnew",
+      "startDate": "2022-10-13",
+      "endDate": "2022-10-27",
+      "upOperators": [],
+      "scName": "跨年欢庆·回首",
+      "enName": null
+    },
+    "20231226_stdnew_0002": {
+      "type": "stdnew",
+      "startDate": "2023-12-26",
+      "endDate": "2024-01-09",
+      "upOperators": [],
+      "scName": "跨年欢庆·相逢",
+      "enName": null
+    },
+    "20241226_stdnew_0003": {
+      "type": "stdnew",
+      "startDate": "2024-12-26",
+      "endDate": "2025-01-09",
+      "upOperators": [],
+      "scName": "跨年欢庆·展望",
+      "enName": null
+    },
+    "20250909_stdnew_0004": {
+      "type": "stdnew",
+      "startDate": "2025-09-09",
+      "endDate": "2025-09-23",
+      "upOperators": [],
+      "scName": "跨年欢庆·愿景",
+      "enName": null
+    },
+    "20260527_stdnew_0005": {
+      "type": "stdnew",
+      "startDate": "2026-05-27",
+      "endDate": "2026-06-10",
+      "upOperators": [],
+      "scName": "跨年欢庆·希冀",
+      "enName": null
+    },
+    "20241226_clanew_0001": {
+      "type": "clanew",
+      "startDate": "2024-12-26",
+      "endDate": "2025-01-09",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚1",
+      "enName": null
+    },
+    "20250904_clanew_0002": {
+      "type": "clanew",
+      "startDate": "2025-09-04",
+      "endDate": "2025-09-18",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚2",
+      "enName": null
+    },
+    "20260528_clanew_0003": {
+      "type": "clanew",
+      "startDate": "2026-05-28",
+      "endDate": "2026-06-11",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚3",
+      "enName": null
+    }
+  }
+}

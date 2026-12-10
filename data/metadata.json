@@ -17,6 +17,21 @@
       "count": 70
     }
   },
+  "oth": {
+    "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
+    "sc": {
+      "generatedAt": "2026-12-11",
+      "count": 17
+    },
+    "en": {
+      "generatedAt": "2026-12-11",
+      "count": 16
+    },
+    "tc": {
+      "generatedAt": "2026-12-11",
+      "count": 14
+    }
+  },
   "defaultServer": "sc",
   "servers": [
     {

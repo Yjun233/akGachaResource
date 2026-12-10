@@ -19,16 +19,20 @@
 #   各服共用一份，用 scReleaseDate / enReleaseDate / tcReleaseDate 区分实装日
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/operators.json
 
-# 卡池表（以卡池 ID 为键，不含联动寻访、跨年欢庆寻访、新人和回归寻访）
-#   按服务器分文件；「中坚寻访 / 中坚甄选」在**单独一个文件**里（官方解包来源，站点侧合并）
+# 卡池表（以卡池 ID 为键，不含新人和回归寻访）
+#   按服务器分文件；「中坚寻访 / 中坚甄选」「联动寻访 / 跨年欢庆」在**单独文件**里
+#   （官方解包来源，站点侧合并；其他寻访**不填干员**）
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_sc.json       # 国服
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_cla_sc.json   # 国服 · 中坚
+https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_oth_sc.json   # 国服 · 其他寻访
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_en.json       # 国际服
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_cla_en.json   # 国际服 · 中坚
+https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_oth_en.json   # 国际服 · 其他寻访
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_tc.json       # 繁中服
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_cla_tc.json   # 繁中服 · 中坚
+https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_oth_tc.json   # 繁中服 · 其他寻访
 
-# 元信息（生成时间、服务器列表、各服卡池数、中坚数据的更新日）
+# 元信息（生成时间、服务器列表、各服卡池数、中坚 / 其他寻访数据的更新日）
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/metadata.json
 
 # 干员皮肤 / 密录 / 模组（按服务器分文件；时间是 YYYY-MM-DD）
@@ -65,12 +69,13 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/avatars/char_306_leizi.
 ```
 data/       operators.json · metadata.json
             banners_<srv>.json（卡池）· banners_cla_<srv>.json（中坚寻访 / 中坚甄选）
+            banners_oth_<srv>.json（联动寻访 / 跨年欢庆，**不填干员**）
             skins_<srv>.json · memoirs_<srv>.json · modules_<srv>.json
             —— 皮肤 / 密录 / 模组，srv = sc（国服）/ en（国际服）/ tc（繁中服）
 avatars/    <charId>.png（96×96）
 scripts/    fetch-data.mjs（国服）· fetch-data-en.mjs（国际服）· fetch-data-tc.mjs（繁中服）
             fetch-skins.mjs（国服皮肤，PRTS）· fetch-avatars.mjs（抓头像）
-            fetch-gamedata.mjs（官方解包：中坚 + 模组 / 密录 / 皮肤）
+            fetch-gamedata.mjs（官方解包：中坚 / 其他寻访 + 模组 / 密录 / 皮肤）
             lib/（数据脚本共用的小工具，含 AirScript 调用封装）
             airscript-sheet-reader.js   ⚠️ 不是 Node 脚本，要整段粘到金山文档的 AirScript 编辑器里
 ```

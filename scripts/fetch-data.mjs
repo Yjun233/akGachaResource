@@ -1242,6 +1242,8 @@ async function main() {
        ⚠️ 本脚本的 `meta` 是**全新对象**（另外两个脚本是从旧文件读出来的，天然保留未知键），
        所以这里**必须显式沿用** —— 否则本脚本每跑一次都会把 `cla` 抹掉。 */
     ...(prevMeta.cla ? { cla: prevMeta.cla } : {}),
+    /* 其他寻访（联动 / 跨年欢庆）同理，由 `fetch-gamedata.mjs` 维护、这里原样沿用。 */
+    ...(prevMeta.oth ? { oth: prevMeta.oth } : {}),
     defaultServer: DEFAULT_SERVER,
     /* 服务器列表：前端据此渲染「服务器」下拉框（只列 available 的项）。
        卡池规模按服务器统计；干员表各服共用一份 operators.json，靠 *ReleaseDate 区分。 */
