@@ -441,7 +441,7 @@
   "char_4231_clemnt": {
     "scName": "克莱门莎",
     "enName": "Clementia",
-    "jpName": "Clementia",
+    "jpName": "クレメンティア",
     "charId": "char_4231_clemnt",
     "rarity": 6,
     "scReleaseDate": "2026-10-09",
@@ -468,8 +468,8 @@
   },
   "char_4244_tocka": {
     "scName": "冻河",
-    "enName": "Тоска",
-    "jpName": "Тоска",
+    "enName": "Toska",
+    "jpName": "Toska",
     "charId": "char_4244_tocka",
     "rarity": 6,
     "scReleaseDate": "2026-11-01",
@@ -1133,7 +1133,7 @@
   "char_4247_oxi": {
     "scName": "塔露拉",
     "enName": "Talulah",
-    "jpName": "Talulah",
+    "jpName": "タルラ",
     "charId": "char_4247_oxi",
     "rarity": 6,
     "scReleaseDate": "2026-11-01",
@@ -1380,8 +1380,8 @@
   },
   "char_4245_alga": {
     "scName": "奥尔佳",
-    "enName": "Ольга",
-    "jpName": "Ольга",
+    "enName": "Olga",
+    "jpName": "Olga",
     "charId": "char_4245_alga",
     "rarity": 5,
     "scReleaseDate": "2026-11-01",
@@ -1996,8 +1996,8 @@
   },
   "char_393_toledo": {
     "scName": "德·托莱多",
-    "enName": "de Toledo",
-    "jpName": "de Toledo",
+    "enName": "De Toledo",
+    "jpName": "De Toledo",
     "charId": "char_393_toledo",
     "rarity": 5,
     "scReleaseDate": "2026-10-09",

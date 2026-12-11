@@ -13892,5 +13892,84 @@
         "isShop": false
       }
     ]
+  },
+  "20261210_joint_0022": {
+    "scName": "联合行动22",
+    "enName": null,
+    "type": "joint",
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-24",
+    "upOperators": [
+      {
+        "scCharName": "妮芙",
+        "charId": "char_4146_nymph",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "忍冬",
+        "charId": "char_4026_vulpis",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "蕾缪安",
+        "charId": "char_4193_lemuen",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "娜斯提",
+        "charId": "char_4212_nasti",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "和弦",
+        "charId": "char_297_hamoni",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "火哨",
+        "charId": "char_493_firwhl",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "历阵锐枪芬",
+        "charId": "char_1036_fang2",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "吉星",
+        "charId": "char_4203_kichi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "折桠",
+        "charId": "char_4207_branch",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "复奏",
+        "charId": "char_4031_liesel",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }
