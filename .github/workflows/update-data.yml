@@ -34,8 +34,8 @@ name: 更新数据与头像
 permissions:
   contents: write               # 需要用 GITHUB_TOKEN 推送
 
-# ⚠️ 与另外四条工作流（皮肤/密录/模组 + 三个单服手动）**共用同一个并发组** →
-#    互相串行，避免「手动触发」与「定时任务」同时 push 撞车。
+# ⚠️ 与其它工作流（皮肤 / 解包 extras / 三个单服手动 / 每日繁中服与自定义卡池）
+#    **共用同一个并发组** → 互相串行，避免「手动触发」与「定时任务」同时 push 撞车。
 concurrency:
   group: data-fetch
   cancel-in-progress: false
@@ -133,30 +133,10 @@ jobs:
         continue-on-error: true
         run: npm run build:data:en
 
-      # 繁中服的数据源是**金山文档在线表格**，靠 AirScript webhook 读（不再是本地 xlsx）。
-      # 需要 AIRSCRIPT_TOKEN（脚本令牌，**半年过期**，到金山「脚本编辑器 → 脚本信息」里延期）。
-      # 排在国服 / 国际服之后：它要读 banners_sc.json 反查中文名与卡池类型、读 banners_en.json 补 enName。
-      # ⚠️ 令牌没配好时**跳过而不是失败**；即便令牌配了但抓取失败（金山配额打爆 / 令牌过期 /
-      # 网络抖动），也用 `continue-on-error` 放行 —— 不让它连累后续的提交、推送与缓存刷新，
-      # 否则 tc 一挂，国服 / 国际服 + 头像抓到的新数据也不会被提交。
-      - name: 检查繁中服令牌是否已配置
-        id: tc_ready
-        env:
-          HAS_TC_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
-        run: |
-          if [ -n "$HAS_TC_TOKEN" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::未配置 AIRSCRIPT_TOKEN，本轮跳过繁中服（金山文档）数据"
-          fi
-
-      - name: 抓取卡池数据（繁中服 · 金山文档）
-        if: steps.tc_ready.outputs.ready == 'true'
-        continue-on-error: true
-        env:
-          AIRSCRIPT_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
-        run: npm run build:data:tc
+      # ⚠️ 繁中服（金山文档）**已不在本工作流里**（2026-12-17 用户定）：
+      #    它与「自定义卡池」表是同一个工作簿，合到了每天 22:53 的 `fetch-daily.yml`
+      #    （`npm run build:data:tc` + `npm run build:custom`）。
+      #    本工作流只保留官方解包里的 tc 数据（中坚 / 其他寻访 / 模组 / 密录 / 皮肤）。
 
       # ⚠️ 皮肤 / 密录 / 模组**不在本工作流里** —— 它已拆成独立工作流 `update-extras.yml`
       #    （每周六跑一次）。那三个数据集只做国服、与卡池无关，没必要跟着周四/周五跑。
@@ -167,28 +147,40 @@ jobs:
       #    不会每次白拉 `character_table`（19MB）。
       # ⚠️ CI 里 `raw.githubusercontent.com` 可直连（本机那个 HTTP_PROXY 不在 runner 上），
       #    所以**不需要**设 `GAMEDATA_BASE`。
-      # ⚠️ 排在国服 / 国际服 / 繁中服**之后**：它读 `operators.json` 当 extras 的干员白名单。
+      # ⚠️ 排在国服 / 国际服**之后**：它读 `operators.json` 当 extras 的干员白名单。
       - name: 抓取官方解包数据（中坚 / 其他寻访 + 模组 / 密录 / 皮肤）
         continue-on-error: true
         run: npm run build:gamedata
 
+      # ⭐ 卡池优先级：**正式数据 > 网站自定义卡池 > 本地自定义卡池**。
+      # 正式数据（主表 + 中坚 + 其他寻访）一更新，就要把网站自定义卡池里**对应的条目删掉**
+      # （用户 2026-12-17 定；与站点「本地自设撞上正式数据就自动删除」同一个口径）。
+      # ⚠️ **只动 `data/banners_custom_*.json`，不回写金山表格**（表格是人工维护的原始输入）。
+      # ⚠️ 排在这里：必须等本轮的国服 / 国际服 / 官方解包都写完之后再比，否则会漏删。
+      # ⚠️ `continue-on-error`：删自设失败不该连累已经抓到的正式数据提交（下一轮还会再删）。
+      - name: 删除已被正式数据覆盖的网站自定义卡池
+        continue-on-error: true
+        run: npm run build:custom -- --prune-only
+
       # 本工作流会动到这些文件 → 交给共用 action 判断变化、提交、刷新 CDN。
       # ⚠️ 清单要覆盖**本工作流会改动的每一份** data/*.json：
       #    · 国服脚本产 operators.json / banners_sc.json / metadata.json；
-      #    · 国际服 / 繁中服脚本产 banners_{en,tc}.json 并写回 operators.json / metadata.json；
+      #    · 国际服脚本产 banners_en.json 并写回 operators.json / metadata.json；
       #    · gamedata 产 banners_cla_*.json、banners_oth_*.json 与（`--only=all` 含 extras）
       #      skins_en/tc、memoirs_*、modules_*；
+      #    · 上面的 prune 步骤产 banners_custom_<srv>.json（删掉被正式数据覆盖的条目）；
       #    · 头像 `npm run build:avatars` 产 avatars/**（不走 CDN purge，是图片文件）。
-      #    （sc 皮肤不在此列 —— 它由 update-extras.yml 的 build:skins 负责刷新。）
+      #    （tc 主表与 sc 皮肤不在此列 —— 前者由 fetch-daily.yml、后者由 update-extras.yml 负责。）
       - uses: ./.github/actions/commit-and-purge
         with:
           prefix: data
           purge-files: |
             operators.json metadata.json
             avatar_shas.json
-            banners_sc.json banners_en.json banners_tc.json
+            banners_sc.json banners_en.json
             banners_cla_sc.json banners_cla_en.json banners_cla_tc.json
             banners_oth_sc.json banners_oth_en.json banners_oth_tc.json
+            banners_custom_sc.json banners_custom_en.json banners_custom_tc.json
             modules_sc.json modules_en.json modules_tc.json
             memoirs_sc.json memoirs_en.json memoirs_tc.json
             skins_en.json skins_tc.json

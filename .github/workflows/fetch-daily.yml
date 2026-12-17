@@ -1,0 +1,89 @@
+name: 每日更新（繁中服 + 自定义卡池）
+
+# 每天**北京时间 22:53** 跑一次（cron 用 UTC：22:53 = `53 14`）。
+#
+# 为什么是 22:53（用户 2026-12-17 定）：
+#   · 繁中服（金山文档）与「自定义卡池」表**是同一个工作簿**：
+#       第 1 张「繁中轮换记录」→ banners_tc.json
+#       第 5 张「自定义卡池」  → banners_custom_<srv>.json
+#     原先繁中服抓取挂在周四 / 周五的主工作流里，与这张自设表分开跑没有意义，
+#     所以**合到这一条**（用户：「可以把繁中服标准寻访数据爬取挪到这里合一起，因为都是同一个数据源」）。
+#   · 晚上 22:53 抓，是为了当天人工补完表格之后能当晚入库；同时避开整点（Actions 整点排队）。
+#   · ⚠️ GitHub 的 schedule 近年普遍**迟到数小时**（见 akGachaDocs/resource/定时任务延迟预研.md），
+#     实际落地可能是次日凌晨 —— 对「每天一次、只关心最终一致」的数据没有影响。
+#
+# 卡池优先级：**正式数据 > 网站自定义卡池 > 本地自定义卡池**
+#   · 本工作流读完表后重建三份 banners_custom_<srv>.json，**跳过正式数据里已有的卡池**
+#     （主表 + 中坚 + 其他寻访，判据 = 六星集合相同 + 开始日相差 ≤ 15 天）；
+#   · 正式数据更新后删除对应网站自定义条目的那一步在主工作流 `update-data.yml` 里
+#     （`npm run build:custom -- --prune-only`）；
+#   · 本地自定义卡池（浏览器 localStorage）由站点加载时按同一套判据自动删除。
+#   ⚠️ 删除**只作用于 akGachaResource/data/banners_custom_*.json**，绝不回写金山表格。
+"on":
+  schedule:
+    - cron: '53 14 * * *'       # 北京时间 22:53
+  workflow_dispatch:            # 也支持网页上手动触发
+
+permissions:
+  contents: write               # 需要用 GITHUB_TOKEN 推送
+
+# ⚠️ 与另外几条工作流**共用同一个并发组** → 互相串行，避免同时 push 撞车。
+concurrency:
+  group: data-fetch
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai         # 让提交信息 / generatedAt 都是北京时间
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 两张表都靠金山 AirScript webhook 读，需要 AIRSCRIPT_TOKEN（半年过期）。
+      # 令牌没配时**跳过而不是失败**，否则手动点一次就红，真正要报警的抓取失败反而被淹没。
+      - name: 检查繁中服令牌是否已配置
+        id: tc_ready
+        env:
+          HAS_TC_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
+        run: |
+          if [ -n "$HAS_TC_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 AIRSCRIPT_TOKEN，本轮跳过繁中服与自定义卡池"
+          fi
+
+      # 繁中服标准寻访（第 1 张表）→ banners_tc.json + operators 的 tc* + metadata.tcGeneratedAt。
+      # 失败不连累下面的自定义卡池（两张表互不影响），但下一轮会重试。
+      - name: 抓取卡池数据（繁中服 · 金山文档）
+        if: steps.tc_ready.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          AIRSCRIPT_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
+        run: npm run build:data:tc
+
+      # 自定义卡池（第 5 张表）→ banners_custom_<srv>.json + metadata.custom。
+      # ⚠️ **不用 continue-on-error**：这是本工作流的主任务，失败就该红。
+      - name: 同步网站自定义卡池（金山文档第 5 张表）
+        if: steps.tc_ready.outputs.ready == 'true'
+        env:
+          AIRSCRIPT_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
+        run: npm run build:custom
+
+      # 本工作流会改动这些文件 → 交给共用 action 判断变化、提交、刷 CDN。
+      # ⚠️ banners_custom_*.json 是 2026-12-17 新增的数据文件，purge 列表必须带上，
+      #    否则站点会继续拿 jsDelivr 上缓存的旧文件（`?v=` 版本号也由 metadata 推动）。
+      - uses: ./.github/actions/commit-and-purge
+        with:
+          prefix: data(daily)
+          purge-files: |
+            banners_tc.json operators.json metadata.json
+            banners_custom_sc.json banners_custom_en.json banners_custom_tc.json

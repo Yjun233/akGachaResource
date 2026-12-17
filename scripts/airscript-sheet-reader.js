@@ -4,13 +4,18 @@
 // 用法：打开繁中服卡池表 →「效率」/「更多」→ AirScript 脚本编辑器 → 新建/替换脚本 →
 //      把下面 main() 的整段粘进去 → 保存 → 生成**脚本令牌**，并把 file_id / script_id
 //      填进 scripts/lib/airscript.mjs。
-//      Node 侧分三次调用，每次在 body 的 Context.argv.sheet 传 1 / 2 / 3 选表。
+//      Node 侧每张表各调一次，每次在 body 的 Context.argv.sheet 传表序号选表。
+//
+//   当前工作簿的标签页顺序（= argv.sheet 的取值，改顺序就要改调用方）：
+//      1 繁中轮换记录 | 2 繁中中坚记录 | 3 繁中中坚甄选记录 | 4 中坚转入时间
+//      5 自定义卡池   ← 站点「复制为表格」导出的自设卡池（2026-12-17 新增）
+//    第 5 张表**按位置读**（Application.Sheets(5)），不按名字 —— 名字通道取不到，见下。
 //
 // ⚠️ 2026-10-03 实测关键结论：
 //   - `Context.sheet_name` 会被平台丢弃（永远取不到），但 `Context.argv.<键>` **完整透传**。
-//     所以选表只能用 argv.sheet（1/2/3 索引），不要用 sheet_name。
-//   - 一次读整本工作簿（3 表）会被平台以顶层 `{"errno":10000,"result":"Unavailable"}` 拒绝
-//     （连 logs 都没有，脚本根本没开始执行），故拆成「单表脚本 + Node 分三次调用」。
+//     所以选表只能用 argv.sheet（表序号），不要用 sheet_name。
+//   - 一次读整本工作簿（多表）会被平台以顶层 `{"errno":10000,"result":"Unavailable"}` 拒绝
+//     （连 logs 都没有，脚本根本没开始执行），故拆成「单表脚本 + Node 侧每表各调一次」。
 //
 // 返回值进响应的 data.result：
 //   { sheet, rowCount, colCount, data }
@@ -28,12 +33,19 @@
 //  4) 正确取值姿势：**逐格 `sheet.Cells(r, c).Text`** —— 字符串属性，稳定返回显示文本。
 //  5) `.Text` 给的是显示文本，日期形如 `2020/6/29`（斜杠、不补零），
 //     由 fetcher 的 `cellDate()` 规整成 `2020-06-29`，这里不要自己转。
+//  6) 「自定义卡池」表由站点「复制为表格」粘进来，**日期与纯数字（如补零序号 `0200`）
+//     前面带一个 `'`** 强制按文本。金山通常把这个 `'` 当文本标记吃掉（`.Text` 已不带），
+//     但个别粘贴路径会把它留成普通字符 —— 统一剥一层，别让 `'0200` 流到下游。
 
 function cellText(cell) {
   try {
     var t = cell.Text;
     if (t === null || t === undefined) return '';
-    return (typeof t === 'string') ? t : ('' + t);
+    var s = (typeof t === 'string') ? t : ('' + t);
+    /* 剥掉强制文本的前导 `'`（半角 / 全角都认，最多一层） */
+    var c0 = s.charAt(0);
+    if (c0 === "'" || c0 === '＇') s = s.slice(1);
+    return s;
   } catch (e) { return ''; }
 }
 
@@ -67,7 +79,8 @@ function readSheet(sheet) {
 }
 
 function main() {
-  // 选表：用 argv.sheet（1/2/3 索引）。Context.sheet_name 通道被平台丢弃，不可用。
+  // 选表：用 argv.sheet（表序号，第 5 张「自定义卡池」就传 5）。
+  // Context.sheet_name 通道被平台丢弃，不可用。
   var idx = 1;
   try {
     if (typeof Context !== 'undefined' && Context && Context.argv && Context.argv.sheet) {

@@ -23,6 +23,8 @@ export const META_KEYS = [
   'cla',               // 中坚系列（官方解包）的元信息 —— 由 fetch-gamedata.mjs 维护，
                        //   三个 fetch-data 脚本只负责**原样沿用**（见各脚本 meta 构造处）
   'oth',               // 其他寻访（联动 / 跨年欢庆）的元信息 —— 同样由 fetch-gamedata.mjs 维护
+  'custom',            // 网站自定义卡池的元信息 —— 由 fetch-custom-banners.mjs 维护（2026-12-17 加），
+                       //   各抓取脚本一律原样沿用（和 cla / oth 同一个坑）
   'defaultServer',
   'servers',
   'source',

@@ -58,10 +58,11 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/avatars/char_306_leizi.
 没有更新时不产生提交。⚠️ GitHub 的定时任务目前**普遍延后数小时**（实测 4~7 小时，平台侧问题），
 所以时间整体前移了 —— 实际落地多在当天傍晚。**皮肤与官方解包数据（模组 / 密录 / 中坚）** 由另一条工作流
 **每周六 13:17** 更新 —— 它也读官方解包，但**周六那条的 `--only=extras`** 只做
-模组 / 密录 / 皮肤，中坚归主工作流。
+模组 / 密录 / 皮肤，中坚归主工作流。**繁中服卡池 + 网站自定义卡池**由**每天 22:53**
+的 `fetch-daily.yml` 更新（两者是同一个金山工作簿的第 1 / 第 5 张表）。
 
-这两条工作流读的都是公开数据源，**不需要任何令牌**。繁中服的卡池数据源是人工维护的金山在线
-表格，经 **AirScript webhook** 读取 —— 需要给仓库配 `AIRSCRIPT_TOKEN` 这个 Secret
+前两条工作流读的都是公开数据源，**不需要任何令牌**。繁中服与自定义卡池的数据源是人工维护的
+金山在线表格，经 **AirScript webhook** 读取 —— 需要给仓库配 `AIRSCRIPT_TOKEN` 这个 Secret
 （脚本令牌半年过期，到期去金山「脚本信息」里延期）。
 
 ## 目录
@@ -70,10 +71,12 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/avatars/char_306_leizi.
 data/       operators.json · metadata.json
             banners_<srv>.json（卡池）· banners_cla_<srv>.json（中坚寻访 / 中坚甄选）
             banners_oth_<srv>.json（联动寻访 / 跨年欢庆，**不填干员**）
+            banners_custom_<srv>.json（**网站自定义卡池**：正式数据 > 本站 > 本地自设）
             skins_<srv>.json · memoirs_<srv>.json · modules_<srv>.json
             —— 皮肤 / 密录 / 模组，srv = sc（国服）/ en（国际服）/ tc（繁中服）
 avatars/    <charId>.png（96×96）
 scripts/    fetch-data.mjs（国服）· fetch-data-en.mjs（国际服）· fetch-data-tc.mjs（繁中服）
+            fetch-custom-banners.mjs（网站自定义卡池，金山第 5 张表）
             fetch-skins.mjs（国服皮肤，PRTS）· fetch-avatars.mjs（抓头像）
             fetch-gamedata.mjs（官方解包：中坚 / 其他寻访 + 模组 / 密录 / 皮肤）
             lib/（数据脚本共用的小工具，含 AirScript 调用封装）
@@ -92,13 +95,16 @@ scripts/    fetch-data.mjs（国服）· fetch-data-en.mjs（国际服）· fetc
 
 ```bash
 npm install
-npm run build            # 一键全量：国服 → 国际服 → 繁中服 → 官方解包 → 国服皮肤 → 头像
-                         #   （繁中服需要 AIRSCRIPT_TOKEN，没配的话跑不通会中断）
+npm run build            # 一键全量：国服 → 国际服 → 繁中服 → 自定义卡池 → 官方解包 → 国服皮肤 → 头像
+                         #   （繁中服 / 自定义卡池需要 AIRSCRIPT_TOKEN，没配的话跑不通会中断）
 npm run build:data       # 从 PRTS Wiki 重爬**国服**卡池 / 干员 → data/
 npm run build:data:en    # 从 arknights.wiki.gg 抓**国际服**数据 → data/
 npm run build:data:tc    # 从**金山在线表格**（AirScript webhook）生成繁中服数据
                          #   需要脚本令牌：设环境变量 AIRSCRIPT_TOKEN，或写成一行放到
                          #   scripts/.airscript_token（已 gitignore）—— 详见 scripts/lib/airscript.mjs
+npm run build:custom     # **网站自定义卡池**：金山第 5 张表 → data/banners_custom_<srv>.json
+                         #   --prune-only 只删除已被正式数据覆盖的条目（不读表、不需要令牌）
+                         #   --dry 只解析 / 统计，不写盘
 npm run build:gamedata   # 从**官方解包数据**抽取：中坚寻访 / 中坚甄选 + 模组 / 密录 / 皮肤
                          #   → data/banners_cla_<server>.json · modules_/memoirs_/skins_<server>.json
                          #   --check 只对撞不落盘；--only=mid|extras 只做其中一块；
