@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12",
-  "enGeneratedAt": "2026-12-12",
+  "generatedAt": "2026-12-17",
+  "enGeneratedAt": "2026-12-17",
   "tcGeneratedAt": "2026-12-11",
   "cla": {
     "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
@@ -28,8 +28,8 @@
       "count": 16
     },
     "tc": {
-      "generatedAt": "2026-12-11",
-      "count": 14
+      "generatedAt": "2026-12-17",
+      "count": 15
     }
   },
   "defaultServer": "sc",
@@ -38,17 +38,17 @@
       "id": "sc",
       "label": "国服",
       "available": true,
-      "bannerCount": 352,
+      "bannerCount": 354,
       "earliestBanner": "2019-04-30",
-      "latestBanner": "2026-12-03"
+      "latestBanner": "2026-12-17"
     },
     {
       "id": "en",
       "label": "国际服",
       "available": true,
-      "bannerCount": 323,
+      "bannerCount": 325,
       "earliestBanner": "2020-01-16",
-      "latestBanner": "2026-12-10"
+      "latestBanner": "2026-12-18"
     },
     {
       "id": "tc",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "modules": [
     {
@@ -1793,6 +1793,16 @@
       "moduleId": "uniequip_002_blaze2"
     },
     {
+      "scCharName": "烛煌",
+      "charId": "char_1040_blaze2",
+      "seq": 2,
+      "name": "コミュニケーションお助けメモ",
+      "date": "2026-12-17",
+      "jpName": "コミュニケーションお助けメモ",
+      "type": "Y",
+      "moduleId": "uniequip_003_blaze2"
+    },
+    {
       "scCharName": "焰尾",
       "charId": "char_420_flamtl",
       "seq": 1,
@@ -1821,6 +1831,16 @@
       "jpName": "「赤き龍に贈る冠」",
       "type": "X",
       "moduleId": "uniequip_002_reed2"
+    },
+    {
+      "scCharName": "焰影苇草",
+      "charId": "char_1020_reed2",
+      "seq": 2,
+      "name": "「自分だけの安らぎの空間」",
+      "date": "2026-12-17",
+      "jpName": "「自分だけの安らぎの空間」",
+      "type": "Y",
+      "moduleId": "uniequip_003_reed2"
     },
     {
       "scCharName": "煌",
@@ -2581,6 +2601,16 @@
       "jpName": "祖父へ",
       "type": "Y",
       "moduleId": "uniequip_002_nowell"
+    },
+    {
+      "scCharName": "谬因",
+      "charId": "char_4229_aphris",
+      "seq": 1,
+      "name": "第三相態",
+      "date": "2026-12-17",
+      "jpName": "第三相態",
+      "type": "Y",
+      "moduleId": "uniequip_002_aphris"
     },
     {
       "scCharName": "贝洛内",

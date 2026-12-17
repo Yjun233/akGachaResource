@@ -13971,5 +13971,81 @@
         "isShop": false
       }
     ]
+  },
+  "20261217_single_dc": {
+    "scName": "确定性混沌",
+    "enName": "Deterministic Chaos",
+    "type": "single",
+    "startDate": "2026-12-17",
+    "endDate": "2026-12-31",
+    "upOperators": [
+      {
+        "scCharName": "谬因",
+        "charId": "char_4229_aphris",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "佩德洛",
+        "charId": "char_4234_pedro",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "响石",
+        "charId": "char_4214_cairn",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "rerunKind": "首发",
+    "canRerun": false
+  },
+  "20261218_double_0182": {
+    "scName": "常驻标准寻访182",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-18",
+    "endDate": "2027-01-01",
+    "upOperators": [
+      {
+        "scCharName": "玛恩纳",
+        "charId": "char_4064_mlynar",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "娜仁图亚",
+        "charId": "char_4138_narant",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "深律",
+        "charId": "char_4109_baslin",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "刺玫",
+        "charId": "char_494_vendla",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }

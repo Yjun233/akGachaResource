@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -372,6 +372,21 @@
           "kind": "首发",
           "start": "2020-12-24",
           "end": "2021-01-07",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "刺玫",
+      "charId": "char_494_vendla",
+      "skinIndex": 1,
+      "name": "薔薇之謎",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-15",
+          "end": "2026-12-29",
           "note": "",
           "longTime": false
         }
@@ -1302,6 +1317,21 @@
           "kind": "首发",
           "start": "2021-08-26",
           "end": "2021-09-09",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "忍冬",
+      "charId": "char_4026_vulpis",
+      "skinIndex": 1,
+      "name": "失焦",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-15",
+          "end": "2026-12-29",
           "note": "",
           "longTime": false
         }

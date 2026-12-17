@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "memoirs": [
     {
@@ -2316,6 +2316,19 @@
         }
       ],
       "releaseDate": "2026-11-02"
+    },
+    {
+      "scCharName": "寻澜",
+      "charId": "char_4052_surfer",
+      "rarity": 5,
+      "batches": [
+        {
+          "batch": 1,
+          "name": "頂峰之景",
+          "date": "2026-12-15"
+        }
+      ],
+      "releaseDate": "2026-12-15"
     }
   ]
 }

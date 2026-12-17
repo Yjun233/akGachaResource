@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.8.0",
+  "generatedAt": "2026-12-17",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.10.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20210909_collab_0001": {
@@ -61,6 +61,16 @@
       "rerunKind": "首发",
       "canRerun": false,
       "scName": "人偶的歌谣",
+      "enName": null
+    },
+    "20261215_collab_0007": {
+      "type": "collab",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-29",
+      "upOperators": [],
+      "rerunKind": "首发",
+      "canRerun": false,
+      "scName": "幽境狩人",
       "enName": null
     },
     "20221013_stdnew_0001": {

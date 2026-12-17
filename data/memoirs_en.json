@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "memoirs": [
     {
@@ -2521,6 +2521,34 @@
         }
       ],
       "releaseDate": "2026-11-16"
+    },
+    {
+      "scCharName": "乌啾",
+      "charId": "char_4224_turdus",
+      "rarity": 5,
+      "batches": [
+        {
+          "batch": 1,
+          "name": "号外！号外！",
+          "date": "2026-12-17",
+          "jpName": "号外！号外！"
+        }
+      ],
+      "releaseDate": "2026-12-17"
+    },
+    {
+      "scCharName": "裂响",
+      "charId": "char_4225_tanya",
+      "rarity": 5,
+      "batches": [
+        {
+          "batch": 1,
+          "name": "死んでしまった昨日",
+          "date": "2026-12-17",
+          "jpName": "死んでしまった昨日"
+        }
+      ],
+      "releaseDate": "2026-12-17"
     }
   ]
 }

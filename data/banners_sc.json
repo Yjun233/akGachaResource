@@ -15266,5 +15266,81 @@
         "isShop": false
       }
     ]
+  },
+  "20261216_single_xszslbmfk": {
+    "scName": "现实之上六百米·复刻",
+    "enName": null,
+    "type": "single",
+    "startDate": "2026-12-16",
+    "endDate": "2026-12-30",
+    "upOperators": [
+      {
+        "scCharName": "娜斯提",
+        "charId": "char_4212_nasti",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "响石",
+        "charId": "char_4214_cairn",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "嘉辛塔",
+        "charId": "char_4237_jcinta",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "rerunKind": null,
+    "canRerun": false
+  },
+  "20261217_double_0200": {
+    "scName": "常驻标准寻访200",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-17",
+    "endDate": "2026-12-31",
+    "upOperators": [
+      {
+        "scCharName": "维娜·维多利亚",
+        "charId": "char_1019_siege2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "阿斯卡纶",
+        "charId": "char_4132_ascln",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "火哨",
+        "charId": "char_493_firwhl",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "晓歌",
+        "charId": "char_497_ctable",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "子月",
+        "charId": "char_4014_lunacu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }

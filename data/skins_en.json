@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -723,6 +723,22 @@
       ]
     },
     {
+      "scCharName": "圣聆初雪",
+      "charId": "char_1046_sbell2",
+      "skinIndex": 1,
+      "name": "明星の祝福",
+      "jpName": "明星の祝福",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
       "scCharName": "塑心",
       "charId": "char_245_cello",
       "skinIndex": 1,
@@ -989,6 +1005,22 @@
           "kind": "首发",
           "start": "2026-03-19",
           "end": "2026-04-02",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "娜仁图亚",
+      "charId": "char_4138_narant",
+      "skinIndex": 2,
+      "name": "素直で誠実な者",
+      "jpName": "素直で誠実な者",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
           "note": "",
           "longTime": false
         }
@@ -1907,6 +1939,22 @@
       ]
     },
     {
+      "scCharName": "林",
+      "charId": "char_4080_lin",
+      "skinIndex": 3,
+      "name": "探求の魔法",
+      "jpName": "探求の魔法",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
       "scCharName": "格劳克斯",
       "charId": "char_326_glacus",
       "skinIndex": 1,
@@ -2691,6 +2739,22 @@
       ]
     },
     {
+      "scCharName": "瑕光",
+      "charId": "char_423_blemsh",
+      "skinIndex": 2,
+      "name": "優しく強い心",
+      "jpName": "優しく強い心",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
       "scCharName": "白金",
       "charId": "char_204_platnm",
       "skinIndex": 1,
@@ -3261,6 +3325,22 @@
           "kind": "首发",
           "start": "2025-06-05",
           "end": "2025-06-19",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "莱伊",
+      "charId": "char_4117_ray",
+      "skinIndex": 2,
+      "name": "夏の花弁FA098",
+      "jpName": "夏の花弁FA098",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
           "note": "",
           "longTime": false
         }
@@ -3885,6 +3965,22 @@
           "kind": "首发",
           "start": "2020-03-25",
           "end": "2020-04-08",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "陨星",
+      "charId": "char_219_meteo",
+      "skinIndex": 2,
+      "name": "夏の花弁FA240",
+      "jpName": "夏の花弁FA240",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-17",
+          "end": "2026-12-31",
           "note": "",
           "longTime": false
         }

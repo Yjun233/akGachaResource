@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-17",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "modules": [
     {
@@ -624,6 +624,15 @@
       "moduleId": "uniequip_002_narant"
     },
     {
+      "scCharName": "娜仁图亚",
+      "charId": "char_4138_narant",
+      "seq": 2,
+      "name": "“致我們的老大”",
+      "date": "2026-12-15",
+      "type": "Y",
+      "moduleId": "uniequip_003_narant"
+    },
+    {
       "scCharName": "娜斯提",
       "charId": "char_4212_nasti",
       "seq": 1,
@@ -928,6 +937,15 @@
       "date": "2025-06-27",
       "type": "X",
       "moduleId": "uniequip_002_vulpis"
+    },
+    {
+      "scCharName": "忍冬",
+      "charId": "char_4026_vulpis",
+      "seq": 2,
+      "name": "劍舞",
+      "date": "2026-12-15",
+      "type": "Y",
+      "moduleId": "uniequip_003_vulpis"
     },
     {
       "scCharName": "怒潮凛冬",
