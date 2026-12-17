@@ -16,6 +16,9 @@
  *                               ⭐ **`jpName` 的末级是「照抄 enName」**（用户 2026-10-12 定）
  *                          ①整表读不到时（网络问题）整列沿用旧值，绝不写 appellation；
  *                          ②只在①读到了、且确实有缺口时才请求（失败即跳过这一层）。
+ *                          `tcName`（繁中名，2026-12-17 加）**只有两层**：解包 `tw/…` 的 `name`
+ *                             → ⭐ **照抄 `scName`**（繁中服上架比国服慢，新干员官方还没有繁中名；
+ *                             没有 wiki.gg 那一层 —— 国际服 wiki 没有繁中名）。
  *                          `alter` = **同一个异格组里其它成员**的 charId 数组（没有就是 `[]`）。
  *                          组内「在册」的成员**两两互填**（本体填异格、异格也填本体；
  *                          三人组如「陈」则各填另外两个），**不在册的成员一律不出现**。
@@ -784,8 +787,10 @@ async function main() {
      国际服数据由 `fetch-data-en.mjs` 产出（enReleaseDate / enClassicDate 以及 banners_en.json），
      繁中服由 `fetch-data-tc.mjs` 产出（tcReleaseDate / tcClassicDate / banners_tc.json）。
      本脚本只重建国服部分，所以要把这些**原样保留**，否则跑一次 build:data 就会把其它服抹掉。
-     ⚠️ 例外：`enName` / `jpName` 现在**由本脚本**写（解包表 + wiki.gg 兜底，见 main 里那段），
-        不再依赖 en 脚本 —— 所以上面初始化时仍先取 prev 值只是为了「表读不到时兜底」。
+     ⚠️ 例外：`enName` / `jpName` / `tcName` 现在**由本脚本**写（解包表 + wiki.gg / scName 兜底，
+        见 main 里那段），不再依赖 en / tc 脚本 —— 所以上面初始化时仍先取 prev 值只是为了
+        「表读不到时兜底」。`tcName` 2026-12-17 加，**不归** `fetch-data-tc.mjs` 管
+        （那个脚本只写 tcReleaseDate / tcClassicDate）。
      同理 metadata 里非默认服务器的 available / bannerCount 也由 en 脚本负责。 */
   const readPrev = async (name) => {
     try { return JSON.parse(await fs.readFile(path.join(OUT_DIR, name), 'utf8')); } catch { return null; }
@@ -828,6 +833,7 @@ async function main() {
       scName: row.page,                       // 国服中文名（2026-10-12 由 `name` 改名）
       enName: prev.enName ?? null,            // 国际服英文名（下面用解包 en 表覆盖）
       jpName: prev.jpName ?? null,            // 日服日文名（下面用解包 jp 表覆盖）
+      tcName: prev.tcName ?? null,            // 繁中服繁中名（下面用解包 tw 表覆盖）
       charId,
       rarity: stars,
       scReleaseDate,                          // 国服实装日
@@ -950,7 +956,7 @@ async function main() {
     console.warn(`⚠ 职业：${missing} 位没有 profession（cn 表读到 ${affMap.size} 条，可能 charId 对不上或新干员未入库）`);
   }
 
-  /* ---- en / jp 本地化名（2026-10-12 加；同日补上 wiki.gg 中间层）----
+  /* ---- en / jp / tc 本地化名（en·jp 2026-10-12 加；tc 2026-12-17 加）----
      用户定：**解包（对应服）拿不到时先以 wiki.gg 为准，wiki 也没有才退到国服 `appellation`**。
        · `enName`：解包 `en/gamedata/excel/character_table.json` 的 `name`（= 国际服客户端里的英文名）
                     → **wiki.gg 干员页名** → `cn.appellation`
@@ -961,6 +967,12 @@ async function main() {
            而 enName 至少是「这一位在国际服叫什么」，可读性好得多。
            ⚠️ 因为 enName 自己的末级就是 `appellation`，所以这条链实际上是
            `jp 解包 → wiki jpname → (en 解包 → wiki 页名 → appellation)`。
+       · `tcName`：解包 `tw/…` 的 `name`（**繁中字形**）→ **照抄 `scName`**（用户 2026-12-17 定）
+                    ⚠️ **没有 wiki.gg 中间层** —— wiki.gg 是国际服 wiki，只有页名与 `jpname`，
+                    没有繁中名（别为了「对齐三层」去硬凑）。
+                    ⚠️ 末级照抄 `scName` 的理由：繁中服比国服慢一两个月，新干员官方还没上架、
+                    **根本不存在繁中名**（实测 2026-12-17：237 位里 12 位缺）→ 取「最接近的官方
+                    中文名」即国服名（⚠️ 这 12 位因此是**简体字形**，繁中服上架后下一轮自动转正）。
      ⚠️ **解包表整表读不到（网络问题）时整列沿用旧值**，绝不写成「全员 appellation」——
         否则一次网络抖动就会把 232 个名字全改一遍。
      ⚠️ wiki.gg 只在「解包表读到了、且**确实有缺口**」时才请求 —— 省一次网络；
@@ -971,10 +983,11 @@ async function main() {
         其余 8 位**照抄 enName**（英文名，如 `De Toledo` / `Aphrissa`）。
      ⚠️ **`jpname` 在 Cargo 的 `OperatorFiles` 表**（`Operators` 表**没有**它，别找错表）；
         它与干员页 infobox 的 `|jpname=` 是同一份数据 → 和「页名 + 星级」**同一个请求**就拿到了。
-     ⚠️ 这两张解包表各 **19MB**，加上 cn 那张，本脚本每轮要读 **≈59MB**。
+     ⚠️ 这三张解包表各 **19MB**，加上 cn 那张，本脚本每轮要读 **≈78MB**（tc 那张 2026-12-17 起）。
         换来的好处是**不依赖调度轮次**（不像 `actLine` 那样非周五就 null）。 */
   let enNames = null;
   let jpNames = null;
+  let tcNames = null;
   try {
     enNames = await loadNames('en', { local: GAMEDATA_LOCAL });
   } catch (err) {
@@ -984,6 +997,12 @@ async function main() {
     jpNames = await loadNames('jp', { local: GAMEDATA_LOCAL });
   } catch (err) {
     console.warn(`⚠ jp 名字表取不到（${err.message}）—— 沿用旧 operators.json 的 jpName`);
+  }
+  /* 解包仓库里繁中服的目录叫 `tw`（站点侧叫 `tc`，见 lib/gamedata.mjs 的 SERVER_DIR） */
+  try {
+    tcNames = await loadNames('tw', { local: GAMEDATA_LOCAL });
+  } catch (err) {
+    console.warn(`⚠ tw 名字表取不到（${err.message}）—— 沿用旧 operators.json 的 tcName`);
   }
 
   /* 解包表缺哪些位 → 只有真有缺口才去 wiki.gg 补。
@@ -1009,6 +1028,8 @@ async function main() {
   let jpFromGd = 0;
   let jpFromWiki = 0;
   let jpFromEnName = 0;
+  let tcFromGd = 0;
+  let tcFromScName = 0;
   for (const [charId, op] of Object.entries(operators)) {
     const app = cnApp.get(charId) || null;
     const wEn = wikiEnOf(charId);
@@ -1030,12 +1051,22 @@ async function main() {
     } else {
       op.jpName = prevOperators[charId]?.jpName ?? null;
     }
+    /* 繁中名：只有解包一层（wiki.gg 没有繁中名），缺口照抄 `scName` —— 见上面注释。
+       ⚠️ 取 `op.scName` 而不是 `prevOperators`：本轮 PRTS 抓到的国服名才是最新的。 */
+    if (tcNames) {
+      op.tcName = tcNames[charId] || op.scName || null;
+      if (tcNames[charId]) tcFromGd += 1;
+      else tcFromScName += 1;
+    } else {
+      op.tcName = prevOperators[charId]?.tcName ?? null;
+    }
   }
   const nOps = allIds.length;
   console.log(`· 本地化名：enName ${enFromGd} 位来自解包 + ${enFromWiki} 位来自 wiki.gg`
     + `（其余 ${nOps - enFromGd - enFromWiki} 位用 cn.appellation 兜底）`
     + `；jpName ${jpFromGd} 位来自解包 + ${jpFromWiki} 位来自 wiki.gg`
-    + ` + ${jpFromEnName} 位照抄 enName`);
+    + ` + ${jpFromEnName} 位照抄 enName`
+    + `；tcName ${tcFromGd} 位来自解包 + ${tcFromScName} 位照抄 scName`);
 
   const opByScName = new Map(Object.values(operators).map((o) => [o.scName, o]));
 
