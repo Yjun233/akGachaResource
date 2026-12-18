@@ -16,8 +16,10 @@
  *    ⚠️ 删除**只作用于本文件管的 JSON**（`akGachaResource/data/banners_custom_*.json`），
  *       **绝不回写金山表格** —— 表格是人工维护的原始输入（用户 2026-12-17 补充确认）。
  *
- * 「同一场卡池」的判据与站点侧完全一致（`akGachaData/src/lib/customBanners.js` 的 `dedupe`）：
- *   **六星名字集合相等** 且 **开始日相差 ≤ 15 天**（名字不参与比对）。
+ * 「同一场卡池」的判据与站点侧完全一致（`akGachaData/src/lib/customBanners.js` 的 `coveredBy`）：
+ *   **寻访类型相同** 且 **开始日相差 ≤ 7 天**（用户 2026-12-18 定）。
+ *   · **不看卡池名** —— 名字是手工填的，写错不该让重复判定失效；
+ *   · **不比较干员集合** —— 自设常常只填了部分干员（例：复刻池漏填一个五星）。
  *   两边必须同一套口径，否则会出现「站点认为撞了、脚本认为没撞」的漂移。
  */
 
@@ -27,8 +29,8 @@ import path from 'node:path';
 /** 本站允许的自定义卡池类型（与站点 `customBanners.js` 的 `CUSTOM_TYPES` 完全一致） */
 export const CUSTOM_TYPES = ['double', 'joint', 'stdfes', 'single', 'classic', 'clafes'];
 
-/** 判「同一场」的时间阈值（天）—— 与站点 `NEAR_DAYS` 一致 */
-export const NEAR_DAYS = 15;
+/** 判「同一场」的时间阈值（天）—— 开始日相差 ≤ 7 天（与站点 `NEAR_DAYS` 一致） */
+export const NEAR_DAYS = 7;
 
 /** 三服 id（与 `metadata.servers` 一致） */
 export const SERVER_IDS = ['sc', 'en', 'tc'];
@@ -59,22 +61,17 @@ const dayNumber = (d) => {
   return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000;
 };
 
-/** 六星名字集合的稳定键（排序后拼串；**不看名字本身**，只用于「集合相等」） */
-export const sixKeyOf = (banner) => [...new Set(
-  (banner?.upOperators || [])
-    .filter((o) => (o?.rarity ?? 0) === 6)
-    .map((o) => String(o?.scCharName ?? '').trim())
-    .filter(Boolean),
-)].sort().join('|');
-
 /**
- * 两个卡池是不是「同一场」（六星集合相等 + 开始日相差 ≤ 15 天）。
- * ⚠️ 六星集合为空时**一律不判相同** —— 其他寻访（`banners_oth_*`）不填干员，
- *    不挡住这条会把所有没填六星的自定义池误删。
+ * 两个卡池是不是「同一场」：**寻访类型相同 + 开始日相差 ≤ `NEAR_DAYS` 天**。
+ *
+ * ⚠️ 2026-12-18 用户改的口径：**不再看卡池名，也不再比干员集合**。
+ *    名字是人手打的（写错很常见）；干员可能只填了一部分（复刻池漏填五星）。
+ *    这两样一旦参与判等，真实重复就会被漏判 —— 所以只留「类型 + 开始日」两个硬字段。
+ * ⚠️ 类型不同一律不判相同：其他寻访（`banners_oth_*` 的 `collab` / `newyear`）不在
+ *    自定义白名单里，天然不会被这一条挡住。
  */
 export const isSameBanner = (a, b) => {
-  const ka = sixKeyOf(a);
-  if (!ka || ka !== sixKeyOf(b)) return false;
+  if (!a?.type || a.type !== b?.type) return false;
   const da = dayNumber(a?.startDate);
   const db = dayNumber(b?.startDate);
   if (da === null || db === null) return false;
