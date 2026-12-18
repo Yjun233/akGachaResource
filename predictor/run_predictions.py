@@ -12,6 +12,9 @@
   · 除三份产物外，还会把 `predictions: { asOf, modelVersion, modelHash }` 写进
     metadata.json —— 站点的缓存版本串（`?v=`）读它，模型换了版本串就变，
     避免「数据没动、只换了模型」时浏览器继续吃旧预测。
+  · **限定干员不参与预测、也不进产物**（2026-12-19 用户定）：限定寻访不复刻，
+    模型对他们只有一堆空字段（`next_shop` / `next_cla` / `migrate` 恒空），
+    页面出现这些卡片只会误导；生成时就按 operators.json 的 `isLimited` 剔掉。
 
 用法：
     python predictor/run_predictions.py                 # 三服全跑，写 data/predictions_*.json
@@ -240,9 +243,14 @@ def main():
     with open(os.path.join(ddir, 'operators.json'), encoding='utf-8') as f:
         ops = json.load(f)
     # 名字排序固定 ⇒ 输入顺序与 operators.json 的键序无关，产物可复现
-    names = sorted(v['scName'] for v in ops.values() if v.get('scName'))
+    # ⚠️ 限定干员在**这一步**就剔掉（不给 who.py、也就进不了产物）；判据是干员表的
+    #    `isLimited`，不是模型输出的 `op_type` —— 后者是算完才知道的。
+    names = sorted(v['scName'] for v in ops.values()
+                   if v.get('scName') and not v.get('isLimited'))
+    n_limited = sum(1 for v in ops.values() if v.get('scName') and v.get('isLimited'))
     if not names:
         sys.exit('✗ operators.json 里没有任何 scName')
+    print('ℹ️ 限定干员已剔除：%d 位（不参与预测，也不入库）' % n_limited)
 
     meta_src = {}
     p = os.path.join(ddir, 'metadata.json')
