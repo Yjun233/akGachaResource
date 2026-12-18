@@ -14,3 +14,7 @@ docs/
 #    （2026-10-02 踩过：就是因此差点把 .airscript_token 提交进 public 仓库。）
 scripts/.airscript_token
 scripts/.tc_kdocs_file_id
+
+# Python 字节码缓存：predictor/ 下的脚本本地跑完会留一份
+# （CI 里由 run_predictions.py 传 PYTHONDONTWRITEBYTECODE=1 关掉，但本地直接跑 who.py 仍会有）
+predictor/__pycache__/
