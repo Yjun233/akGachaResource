@@ -8,6 +8,12 @@
  *   data/banners_custom_sc.json / banners_custom_en.json / banners_custom_tc.json
  *   回填 data/metadata.json 的 `custom` 键（缓存版本号 + 条数镜像）
  *
+ * ⚠️ 三份文件**总是产出**（2026-12-18 用户要求，口径同中坚那两份）：
+ *    某一服一条卡池都没有时写成 `{ generatedAt, source, banners: {} }` 的**空壳**，
+ *    不再出现「文件不存在」—— 站点 / 外部脚本因此不必区分「没有文件」和「文件里没有数据」。
+ * ⚠️ 无产出的两种情况（表里 0 行 / 有行但全被正式数据覆盖）都会**打一条警告**，
+ *    日志里再也不会与「成功入库」长得一样。
+ *
  * ⭐ 卡池优先级（用户 2026-12-17 定）：
  *   **正式数据 > 网站自定义卡池 > 本地自定义卡池**
  *   - 本脚本读表时会**跳过正式数据里已经存在的卡池**（主表 + 中坚 + 其他寻访），
@@ -286,16 +292,19 @@ async function put(file, text) {
   return true;
 }
 
-/** 把各服的结果写成 `banners_custom_<srv>.json`，并收集 `metadata.custom` 镜像 */
+/**
+ * 把各服的卡池写成 `banners_custom_<srv>.json`，并收集 `metadata.custom` 镜像。
+ *
+ * ⚠️ **三份文件总是产出**（2026-12-18 用户要求）：某一服一条卡池都没有时就写
+ *    `{ generatedAt, source, banners: {} }` 空壳（口径与 `banners_cla_*` / `banners_oth_*` 一致）。
+ *    空壳的 `generatedAt`：首次产出用今天，之后内容没变就沿用旧日期 —— 否则每天一次空提交。
+ */
 async function writeCustomFiles(files, today) {
   const customMeta = {};
   const wrote = [];
   for (const srv of SERVER_IDS) {
     const { exists, generatedAt, banners } = await readCustom(DATA, srv);
-    const next = files[srv];
-    /* `next === null` = 本轮没有这一服的数据，也没有旧文件 → 什么都不用产出 */
-    if (next === null && !exists) continue;
-    const nextMap = sortBannerMap(next || {});
+    const nextMap = sortBannerMap(files[srv]);
     /* ⚠️ 只比 `banners`：`generatedAt` 变了不算数据变化，否则天天一次空提交 */
     const same = JSON.stringify(banners) === JSON.stringify(nextMap);
     const nextAt = same ? (generatedAt || today) : today;
@@ -326,6 +335,16 @@ async function writeMetaCustom(customMeta) {
 }
 
 /* ---------------------------------------------------------------- 两种模式 */
+
+/**
+ * 「本轮没有产出」的一声警告。
+ * ⚠️ 同时在 Actions 里打一条 **annotation**：原始日志不登录看不了（2026-12-18 排查时踩到），
+ *    而 annotation 走公开 API 就能查到 —— 事后能立刻分清「入库了 0 条」和「表里没东西」。
+ */
+function warnNoOutput(message) {
+  console.warn(`⚠ ${message}`);
+  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::warning::${message}`);
+}
 
 /** `--prune-only`：正式数据已经覆盖的网站自定义条目删掉（不读表、不需要令牌） */
 async function pruneOnly() {
@@ -407,8 +426,18 @@ async function rebuildFromSheet() {
       }
       kept[id] = b;
     }
-    /* `null` = 表里没有这一服的行且没有旧文件 → 不产出这个文件；有旧文件则写成空（表格是唯一来源） */
-    files[srv] = Object.keys(kept).length ? kept : null;
+    /* 表格是这一层的唯一来源：一条都没留下的服写**空壳**（不再回 null，见 writeCustomFiles） */
+    files[srv] = kept;
+  }
+
+  /* 无产出的两种情形**各给一声警告**（2026-12-18 用户要求）：此前这两种情况都跟「成功入库」
+     长得一模一样（绿 + 只有一句「内容无变化，未写盘」），上一个入库问题就是这么查了半天的。
+     ⚠️ 两者的区别：0 行 = 表格还没填；有效 0 条 = 填了但全被正式数据覆盖，都不用改表格。 */
+  const effective = stat.kept - stat.covered;
+  if (stat.rows === 0) {
+    warnNoOutput(`「${SHEET_NAME}」表里没有任何数据行（只有表头 / 空表），本轮不产出任何卡池`);
+  } else if (effective === 0) {
+    warnNoOutput(`「${SHEET_NAME}」表里 ${stat.rows} 行全部被正式数据覆盖，本轮不产出任何卡池`);
   }
 
   const { customMeta, wrote } = await writeCustomFiles(files, today);

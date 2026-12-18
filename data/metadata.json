@@ -32,6 +32,21 @@
       "count": 15
     }
   },
+  "custom": {
+    "source": "金山文档·自定义卡池（AirScript 云端读取）",
+    "sc": {
+      "generatedAt": "2026-12-18",
+      "count": 0
+    },
+    "en": {
+      "generatedAt": "2026-12-18",
+      "count": 1
+    },
+    "tc": {
+      "generatedAt": "2026-12-18",
+      "count": 0
+    }
+  },
   "defaultServer": "sc",
   "servers": [
     {
