@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "modules": [
     {
@@ -1796,7 +1796,7 @@
       "scCharName": "烛煌",
       "charId": "char_1040_blaze2",
       "seq": 2,
-      "name": "コミュニケーションお助けメモ",
+      "name": "Communication Helper",
       "date": "2026-12-17",
       "jpName": "コミュニケーションお助けメモ",
       "type": "Y",
@@ -1836,7 +1836,7 @@
       "scCharName": "焰影苇草",
       "charId": "char_1020_reed2",
       "seq": 2,
-      "name": "「自分だけの安らぎの空間」",
+      "name": "'A Private Corner of One's Own'",
       "date": "2026-12-17",
       "jpName": "「自分だけの安らぎの空間」",
       "type": "Y",
@@ -2606,7 +2606,7 @@
       "scCharName": "谬因",
       "charId": "char_4229_aphris",
       "seq": 1,
-      "name": "第三相態",
+      "name": "The Third Phase",
       "date": "2026-12-17",
       "jpName": "第三相態",
       "type": "Y",

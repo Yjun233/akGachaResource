@@ -14346,7 +14346,7 @@
   },
   "20260710_single_qdxhd": {
     "scName": "确定性混沌",
-    "enName": null,
+    "enName": "Deterministic Chaos",
     "type": "single",
     "startDate": "2026-07-10",
     "endDate": "2026-07-24",
@@ -15296,7 +15296,7 @@
         "isShop": false
       }
     ],
-    "rerunKind": null,
+    "rerunKind": "复刻",
     "canRerun": false
   },
   "20261217_double_0200": {

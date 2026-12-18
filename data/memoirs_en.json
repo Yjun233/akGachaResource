@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "memoirs": [
     {
@@ -2529,7 +2529,7 @@
       "batches": [
         {
           "batch": 1,
-          "name": "号外！号外！",
+          "name": "Extra! Extra!",
           "date": "2026-12-17",
           "jpName": "号外！号外！"
         }
@@ -2543,7 +2543,7 @@
       "batches": [
         {
           "batch": 1,
-          "name": "死んでしまった昨日",
+          "name": "Yesterday Is Dead",
           "date": "2026-12-17",
           "jpName": "死んでしまった昨日"
         }

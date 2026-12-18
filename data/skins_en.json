@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -726,7 +726,7 @@
       "scCharName": "圣聆初雪",
       "charId": "char_1046_sbell2",
       "skinIndex": 1,
-      "name": "明星の祝福",
+      "name": "Hymn to Sunbreak",
       "jpName": "明星の祝福",
       "onShelf": [
         {
@@ -1014,7 +1014,7 @@
       "scCharName": "娜仁图亚",
       "charId": "char_4138_narant",
       "skinIndex": 2,
-      "name": "素直で誠実な者",
+      "name": "Honesty and Sincerity",
       "jpName": "素直で誠実な者",
       "onShelf": [
         {
@@ -1942,7 +1942,7 @@
       "scCharName": "林",
       "charId": "char_4080_lin",
       "skinIndex": 3,
-      "name": "探求の魔法",
+      "name": "Knowledge and Magic",
       "jpName": "探求の魔法",
       "onShelf": [
         {
@@ -2742,7 +2742,7 @@
       "scCharName": "瑕光",
       "charId": "char_423_blemsh",
       "skinIndex": 2,
-      "name": "優しく強い心",
+      "name": "Kindness and Strength",
       "jpName": "優しく強い心",
       "onShelf": [
         {
@@ -3334,7 +3334,7 @@
       "scCharName": "莱伊",
       "charId": "char_4117_ray",
       "skinIndex": 2,
-      "name": "夏の花弁FA098",
+      "name": "Summer Flowers FA098",
       "jpName": "夏の花弁FA098",
       "onShelf": [
         {
@@ -3974,7 +3974,7 @@
       "scCharName": "陨星",
       "charId": "char_219_meteo",
       "skinIndex": 2,
-      "name": "夏の花弁FA240",
+      "name": "Summer Flowers FA240",
       "jpName": "夏の花弁FA240",
       "onShelf": [
         {
