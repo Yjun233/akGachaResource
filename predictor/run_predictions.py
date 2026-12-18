@@ -7,6 +7,11 @@
   · 自定义卡池算进历史（who.py → srv.load_all() 已并入 banners_custom_<srv>.json）；
   · 三服**各开一个进程**、把全部 scName 一次性传进去 —— srv.REL / srv.CDK 是模块级
     常量，一个进程只能算一个服（见 srv.py 顶部）。
+  · CI 里跑在**数据提交之后**（先入库、再预测、预测产物单独提交）：所以 meta.dataCommit
+    就是本轮真实的数据提交；预测失败也不影响当天数据入库（见 fetch-daily.yml）。
+  · 除三份产物外，还会把 `predictions: { asOf, modelVersion, modelHash }` 写进
+    metadata.json —— 站点的缓存版本串（`?v=`）读它，模型换了版本串就变，
+    避免「数据没动、只换了模型」时浏览器继续吃旧预测。
 
 用法：
     python predictor/run_predictions.py                 # 三服全跑，写 data/predictions_*.json
@@ -127,6 +132,43 @@ def generated_at(srv, meta):
     return meta.get(key)
 
 
+# metadata.json 的规范键序（与 scripts/lib/meta.mjs 的 META_KEYS 保持一致）
+META_KEYS = ('generatedAt', 'enGeneratedAt', 'tcGeneratedAt', 'cla', 'oth', 'custom',
+             'predictions', 'defaultServer', 'servers', 'source', 'sourcePages',
+             'operatorCount')
+
+
+def write_meta_predictions(ddir, asOf, ver, mhash):
+    """把预测的版本信息写进 metadata.json 的 `predictions` 块。
+
+    为什么写这里：站点（akGachaData）把 metadata.json 当**唯一的缓存版本锚**——
+    其余数据文件的 URL 都挂 `?v=<版本串>`，版本串由 metadata 里的日期拼成（见
+    src/lib/loadData.js 的 versionOf）。预测产物如果只靠数据日期做版本，
+    「数据没动、只换了模型」时版本串不变，浏览器就会一直用缓存里的旧预测。
+    所以把 asOf / modelVersion 也塞进版本串（口径见 loadData.js 的注释）。
+
+    内容没变就不写盘（沿用本仓库「不产生空提交」的约定）；键位置按 META_KEYS 归一，
+    其余未知键原样追加在后面。
+    """
+    p = os.path.join(ddir, 'metadata.json')
+    if not os.path.isfile(p):
+        print('⚠️ 没有 metadata.json，跳过 predictions 版本信息写入（站点缓存版本串里就没有它）')
+        return
+    with open(p, encoding='utf-8') as f:
+        meta = json.load(f)
+    block = {'asOf': asOf, 'modelVersion': ver or None, 'modelHash': mhash}
+    if meta.get('predictions') == block:
+        return
+    meta['predictions'] = block
+    out = {k: meta[k] for k in META_KEYS if k in meta}
+    out.update({k: v for k, v in meta.items() if k not in out})
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print('✓ metadata.json：predictions 版本信息已更新（asOf %s / 模型 %s）'
+          % (asOf, ver or '-'))
+
+
 def check_inputs(ddir, srv):
     """硬性缺失 → 直接退出；可选缺失 → 告警。"""
     need = [f if '%s' not in f else f % srv for f in HARD]
@@ -230,9 +272,15 @@ def main():
     for srv in srv_list:                  # 先把三服的输入都验一遍，避免写了一半才失败
         check_inputs(ddir, srv)
 
+    # ① 三服全部算完再落盘：CI 里预测是独立一步，失败后仍会走到提交那步，
+    #    不能留下「sc 是新的、en 还是昨天的」这种半套产物。
+    docs = {}
     for srv in srv_list:
         env['ARK_SERVER'] = srv
-        items = run_server(srv, asOf, names, env)
+        docs[srv] = run_server(srv, asOf, names, env)
+
+    # ② 落盘
+    for srv, items in docs.items():
         doc = {
             'meta': {
                 'asOf': asOf,
@@ -255,6 +303,8 @@ def main():
         n_empty = sum(1 for r in items.values() if not r.get('next_up'))
         print('✓ %s → %s（%d 条，next_up 为空 %d 条）'
               % (srv, os.path.basename(out), len(items), n_empty))
+
+    write_meta_predictions(ddir, asOf, ver, mhash)
 
 
 if __name__ == '__main__':

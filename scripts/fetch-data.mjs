@@ -1278,6 +1278,10 @@ async function main() {
     /* 网站自定义卡池的元信息由 `fetch-custom-banners.mjs` 维护（2026-12-17 加）——
        同样是「本脚本构造全新对象」的坑，必须显式沿用，否则跑一次 build:data 就会抹掉。 */
     ...(prevMeta.custom ? { custom: prevMeta.custom } : {}),
+    /* 干员 UP 预测的版本信息由 `predictor/run_predictions.py` 维护（2026-12-18 加）——
+       同一个坑：本脚本构造全新对象，不显式沿用就会被下一次 build:data 抹掉
+       （抹掉后版本串会跟着变一次，白刷一遍全站缓存）。 */
+    ...(prevMeta.predictions ? { predictions: prevMeta.predictions } : {}),
     defaultServer: DEFAULT_SERVER,
     /* 服务器列表：前端据此渲染「服务器」下拉框（只列 available 的项）。
        卡池规模按服务器统计；干员表各服共用一份 operators.json，靠 *ReleaseDate 区分。 */

@@ -83,31 +83,48 @@ jobs:
           AIRSCRIPT_TOKEN: ${{ secrets.AIRSCRIPT_TOKEN }}
         run: npm run build:custom
 
-      # ⭐ 干员 UP 预测（2026-12-18 加）：三服**各一个进程**，产出 data/predictions_<srv>.json。
-      #    · 位置：**数据写完、提交之前** —— 预测要吃到本轮刚抓的繁中服 / 自定义卡池，
-      #      产物与数据一起进同一次提交（外层 meta 记 asOf / 该服数据 generatedAt / 数据 commit /
-      #      模型版本与哈希，口径见 predictor/run_predictions.py 顶部）。
-      #    · 口径：基准日 = **运行当天**（who.py 内部锚定当日 12:00），每干员一条、按服分文件；
-      #      自定义卡池算进历史（srv.load_all 已并入）。
-      #    · 模型代码在 predictor/（由本地 tools/ 经 pack.py 打包进来，VERSION + manifest.json 留痕）。
-      #    · ARK_DATA_DIR 指回本仓库的 data/：**只读、不复制数据**。
-      #    ⚠️ **不加 continue-on-error**：operators / banners_<srv> / banners_cla_<srv> /
-      #      skins·modules·memoirs 这些硬性输入缺了就是仓库自身残缺（脚本会直接崩），
-      #      宁可整条红掉，也不要提交一份按缺数据算出来的预测。
-      #      可选项（banners_oth / banners_custom / overlay.json / _ltr_*）缺了只告警。
-      - name: 生成干员 UP 预测（三服）
-        env:
-          ARK_DATA_DIR: ${{ github.workspace }}/data
-        run: python predictor/run_predictions.py
-
-      # 本工作流会改动这些文件 → 交给共用 action 判断变化、提交、刷 CDN。
+      # ⭐ 先只提交数据（含 CDN 刷新），把「数据入库」和「预测」彻底解耦：
+      #    预测是派生数据、依赖外部模型脚本，偶发失败不该拖累当天的卡池数据入库。
       # ⚠️ banners_custom_*.json 是 2026-12-17 新增的数据文件，purge 列表必须带上，
       #    否则站点会继续拿 jsDelivr 上缓存的旧文件（`?v=` 版本号也由 metadata 推动）。
-      # ⚠️ predictions_*.json（2026-12-18 加）同理：它们每天都会变，漏刷就会一直返回旧预测。
       - uses: ./.github/actions/commit-and-purge
         with:
           prefix: data(daily)
           purge-files: |
             banners_tc.json operators.json metadata.json
             banners_custom_sc.json banners_custom_en.json banners_custom_tc.json
+
+      # ⭐ 干员 UP 预测（2026-12-18 加）：三服**各一个进程**，产出 data/predictions_<srv>.json，
+      #    并把 predictions 版本信息写进 metadata.json（站点缓存版本串据此变化）。
+      #    · 位置：**数据提交之后** ⇒ meta.dataCommit 就是本轮真实的数据提交（不再是上一轮的 sha）。
+      #    · 口径：基准日 = **运行当天**（who.py 内部锚定当日 12:00），每干员一条、按服分文件；
+      #      自定义卡池算进历史（srv.load_all 已并入）。
+      #    · 模型代码在 predictor/（由本地 tools/ 经 pack.py 打包进来，VERSION + manifest.json 留痕）。
+      #    · ARK_DATA_DIR 指回本仓库的 data/：**只读、不复制数据**。
+      #    ⚠️ 用 continue-on-error 而不是让它整条 fail：硬性输入（operators / banners_<srv> /
+      #      banners_cla_<srv>）缺了预测本来就该失败，但**数据已经在上面入库了** ——
+      #      这一步失败只会让最后的「标记失败」步报红，不会拦掉当天数据。
+      - name: 生成干员 UP 预测（三服）
+        id: predict
+        continue-on-error: true
+        env:
+          ARK_DATA_DIR: ${{ github.workspace }}/data
+        run: python predictor/run_predictions.py
+
+      # 预测产物**单独**一次提交 + 刷缓存 —— 与数据那次分开，读提交历史一眼能分清是哪件事。
+      # ⚠️ predictions_*.json 每天都会变，漏刷就会一直返回旧预测；
+      #    metadata.json 也要刷：预测步往它里面写了 predictions 版本信息。
+      - uses: ./.github/actions/commit-and-purge
+        with:
+          prefix: predict(daily)
+          purge-files: |
             predictions_sc.json predictions_en.json predictions_tc.json
+            metadata.json
+
+      # 预测失败仍要**可见**：continue-on-error 只记 outcome、不让步进变红，这里显式报一次。
+      # 顺序保证：走到这里时数据已经提交 + 推送 + 刷过缓存了，红掉也不会影响入库。
+      - name: 预测失败 → 标记本轮失败
+        if: steps.predict.outcome == 'failure'
+        run: |
+          echo "::error::干员 UP 预测失败（数据已在前面单独提交，不受影响）；原因见上一步日志。"
+          exit 1
