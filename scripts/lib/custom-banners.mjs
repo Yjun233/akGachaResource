@@ -17,9 +17,10 @@
  *       **绝不回写金山表格** —— 表格是人工维护的原始输入（用户 2026-12-17 补充确认）。
  *
  * 「同一场卡池」的判据与站点侧完全一致（`akGachaData/src/lib/customBanners.js` 的 `coveredBy`）：
- *   **寻访类型相同** 且 **开始日相差 ≤ 7 天**（用户 2026-12-18 定）。
+ *   **寻访类型相同** 且 **开始日相差 ≤ 7 天**；`single` 额外要求**六星干员集合一致**（用户 2026-12-18 定）。
  *   · **不看卡池名** —— 名字是手工填的，写错不该让重复判定失效；
- *   · **不比较干员集合** —— 自设常常只填了部分干员（例：复刻池漏填一个五星）。
+ *   · **其余类型不比较干员集合** —— 自设常常只填了部分干员（例：复刻池漏填一个五星）；
+ *   · `single` 是例外：同一周可能并存首发 / 复刻两条单六，只能靠六星区分。
  *   两边必须同一套口径，否则会出现「站点认为撞了、脚本认为没撞」的漂移。
  */
 
@@ -61,12 +62,24 @@ const dayNumber = (d) => {
   return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000;
 };
 
+/** 六星名字集合的稳定键（排序后拼串）—— **只给 `single` 的判等用**（见 `isSameBanner`） */
+export const sixKeyOf = (banner) => [...new Set(
+  (banner?.upOperators || [])
+    .filter((o) => (o?.rarity ?? 0) === 6)
+    .map((o) => String(o?.scCharName ?? '').trim())
+    .filter(Boolean),
+)].sort().join('|');
+
 /**
- * 两个卡池是不是「同一场」：**寻访类型相同 + 开始日相差 ≤ `NEAR_DAYS` 天**。
+ * 两个卡池是不是「同一场」：**寻访类型相同 + 开始日相差 ≤ `NEAR_DAYS` 天**
+ * （`single` 还要求**六星干员集合一致**）。
  *
- * ⚠️ 2026-12-18 用户改的口径：**不再看卡池名，也不再比干员集合**。
+ * ⚠️ 2026-12-18 用户改的口径：**不看卡池名**；除 `single` 外的类型也**不比干员集合** ——
  *    名字是人手打的（写错很常见）；干员可能只填了一部分（复刻池漏填五星）。
- *    这两样一旦参与判等，真实重复就会被漏判 —— 所以只留「类型 + 开始日」两个硬字段。
+ *    `single` 例外：同一周里可能同时有两条单六寻访（首发 / 复刻），只靠日期区分不开，
+ *    所以六星必须对上才算同一场。
+ * ⚠️ `single` 的六星集合为空（或对方为空）时**不判相同** —— 空集合会「等于任何空集合」，
+ *    那会把没填干员的单六自设误删。
  * ⚠️ 类型不同一律不判相同：其他寻访（`banners_oth_*` 的 `collab` / `newyear`）不在
  *    自定义白名单里，天然不会被这一条挡住。
  */
@@ -75,7 +88,10 @@ export const isSameBanner = (a, b) => {
   const da = dayNumber(a?.startDate);
   const db = dayNumber(b?.startDate);
   if (da === null || db === null) return false;
-  return Math.abs(da - db) <= NEAR_DAYS;
+  if (Math.abs(da - db) > NEAR_DAYS) return false;
+  if (a.type !== 'single') return true;
+  const ka = sixKeyOf(a);
+  return Boolean(ka) && ka === sixKeyOf(b);
 };
 
 /** `list` 里有没有卡池把 `banner` 覆盖掉（返回命中的那一条，没有则 null） */
