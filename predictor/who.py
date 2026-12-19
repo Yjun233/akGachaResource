@@ -11,7 +11,7 @@
 
 🔴 **已知 vs 预测**：
   · 【上次】是已知事实 ⇒ **精确到日 + 卡池期号**（如「2026-02-12 轮换池#178」）；
-  · 【下次】是预测 ⇒ **不写期数、不精确到日**，用「近几期 / 近几个月 / X 年 A~B 月」。
+  · 【下次】是预测 ⇒ **不写期数、不精确到日**，用「X 年 A~B 月」；窗口起点就在本月时说「近 N 个月」。
 
 **用法**：
     ARK_SERVER=sc python tools/who.py --sc 掠风 --at 2026-12-06
@@ -516,20 +516,26 @@ def _first_gaps(fam, r, mode, at):
     return out
 
 
-def _when(win, at):
-    """(p25, p50, p75) → 「近几期内 / 近几个月内 / 某月~某月」。
+def _is_near_txt(t):
+    """文案是否为「近 N 个月」（窗口起点在当月的相对写法）。"""
+    return bool(t) and t.startswith('近 ')
 
-    近端仍用相对短语（读者不需要一个假精确的日期）；远端给月份区间，
-    **右端统一补 WIN_PAD 天**（远期队列系统性偏早，见 WIN_PAD 注释）。
+
+def _when(win, at):
+    """(p25, p50, p75) → 月份窗口；起点就在本月时说「近 N 个月」（N 含本月）。
+
+    2026-12-19 用户定：不再用「近几期内 / 近几个月内」这种带「几」的模糊代词。
+    区间右端统一补 WIN_PAD 天（远期队列系统性偏早，见 WIN_PAD 注释）。
     """
     at = _d(at)
     if not win:
         return None
-    if win[1] <= 45:
-        return '近几期内'
-    if win[1] <= 120:
-        return '近几个月内'
-    return _mspan(_plus(at, win[0]), _plus(at, win[2] + WIN_PAD))
+    a = _plus(at, win[0])
+    b = _plus(at, win[2] + WIN_PAD)
+    if (a.year, a.month) == (at.year, at.month):
+        n = (b.year - a.year) * 12 + (b.month - a.month) + 1
+        return '近 %d 个月' % n
+    return _mspan(a, b)
 
 
 def _win_txt(win, at):
@@ -902,8 +908,91 @@ def _mig_note(n, at, kind, wend=None):
     return ''
 
 
+def _ym(d):
+    """date → '2027 年 3 月'（月份口径，同 _mspan 的单月写法）。"""
+    return '%d 年 %d 月' % (d.year, d.month)
+
+
+def _span_dates(win, at):
+    """窗口 (p25,p50,p75) → (起点日, 展示右端日)（右端同 _when 补 WIN_PAD）。"""
+    atd = _vis(at)
+    return _plus(atd, win[0]), _plus(atd, win[2] + WIN_PAD)
+
+
+def _mig_date(n, at, kind):
+    """标准干员预计迁入中坚的日期（按位次 ÷ 每批容量推批次）；不适用 → None。
+
+    2026-12-19 用户定：窗口起点已在迁入日后 ⇒ 直接按中坚池口径；迁入日在窗口内 ⇒ 两种都说。
+    """
+    if kind != 'std':
+        return None
+    rk, tot = _migrate(n)
+    if not rk:
+        return None
+    r = (P._v2_ops().get(n) or {}).get('rarity')
+    cut = _mig_cut(r) or 7
+    step = max(1, (rk - 1) // cut + 1)
+    return _mig_next_date(at, step)
+
+
+def _up_lead(n, at):
+    """下次UP 的前缀（正在UP中 / 刚结束UP）；与 core 的 lead 同式。"""
+    atd = _vis(at)
+    cur = _pool_span(n, at, active=True)
+    lastp = _pool_span(n, at)
+    if cur:
+        return '正在 UP 中（%s）；' % _span_txt(cur[0], cur[1])
+    if lastp and 0 <= (atd - lastp[1]).days <= 21:
+        return '刚刚结束 UP（%s 收池）；' % lastp[1].isoformat()
+    return ''
+
+
+def _shop_lead(n, at):
+    """下次进店 的前缀（正在进店位 / 刚刚进过店）；与 core 的 lead 同式。"""
+    atd = _vis(at)
+    cur = _pool_span(n, at, shop=True, active=True)
+    lastp = _pool_span(n, at, shop=True)
+    if cur:
+        return '正在进店位（%s）；' % _span_txt(cur[0], cur[1])
+    if lastp and 0 <= (atd - lastp[1]).days <= 21:
+        return '刚刚进过店（%s 收池）；' % lastp[1].isoformat()
+    return ''
+
+
+def _body_after(txt, lead):
+    """剥掉前缀 lead；再把「下次还很久，」这种相对短语去掉（拼接时改用口径短语）。"""
+    b = txt[len(lead):] if lead and txt.startswith(lead) else txt
+    for q in ('下次还很久，',):
+        if b.startswith(q):
+            b = b[len(q):]
+    return b
+
+
 def _txt_up(n, r, at, kind, cla):
-    """下次 UP 的文案。"""
+    """下次 UP 文案：标准干员按「迁入中坚」规则切口径（2026-12-19）。"""
+    if kind == 'std':
+        md = _mig_date(n, at, kind)
+        last = _last(n, False, at)
+        if md and last and not _future_hit(n, at) and not _not_yet(n, _vis(at)):
+            atd = _vis(at)
+            c = (atd - last[0]).days
+            w, _ns = _window('std', r, False, c, atd)
+            if w:
+                u0, u1 = _span_dates(w, atd)
+                lead = _up_lead(n, at)
+                if u0 >= md:
+                    t = _txt_up_core(n, r, at, 'cla', cla)
+                    return t + '（%s迁入中坚后按中坚节奏）' % _ym(md)
+                if md <= u1:
+                    b_std = _body_after(_txt_up_core(n, r, at, 'std', cla, _no_mig=True), lead)
+                    b_cla = _body_after(_txt_up_core(n, r, at, 'cla', cla), lead)
+                    return (lead + '迁入前按轮换池节奏：' + b_std
+                            + '；迁入后按中坚节奏：' + b_cla)
+    return _txt_up_core(n, r, at, kind, cla)
+
+
+def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
+    """下次 UP 的文案（core：只算给定池口径）。"""
     atd = _vis(at)
     fh = _future_hit(n, at)
     if fh:
@@ -919,7 +1008,7 @@ def _txt_up(n, r, at, kind, cla):
     fam = 'cla' if kind == 'cla' else 'std'
     win, ns = _window(fam, r, False, c, atd) if c is not None else (None, 0)
     when = _when(win, atd)
-    mig = _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
+    mig = '' if _no_mig else _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
 
     rk, rd, rrank = _rerun(n, at)
     if rk == 'head' and rd:
@@ -962,9 +1051,7 @@ def _txt_up(n, r, at, kind, cla):
             return '尚未首次 UP，队列第 %d / %d 位；%s%s' % (
                 pos, len(q), ('预计 %s' % fwhen) if fwhen else (hint or '无可靠时间'), mig)
         if fwhen:
-            if fwhen in ('近几期内', '近几个月内'):
-                return '过实装首出后尚未再 UP，%s大概率会有一次%s' % (fwhen, mig)
-            return '过实装首出后尚未再 UP；预计 %s%s' % (fwhen, mig)
+            return '过实装首出后尚未再 UP，%s大概率会有一次%s' % (fwhen, mig)
         return '尚未首次 UP，' + (hint or '暂无可靠时间') + mig
 
     cur = _pool_span(n, at, active=True)
@@ -1010,8 +1097,7 @@ def _txt_up(n, r, at, kind, cla):
             u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
             stxt, utxt = _win_txt(sw, atd), _win_txt(win, atd)
             shop_word = '直接进店' if kind == 'cla' else '进店'
-            if kind == 'cla' and stxt in ('近几期内', '近几个月内'):
-                stxt = _mspan(_plus(atd, sw[0]), _plus(atd, sw[2] + WIN_PAD))
+            _near_u, _near_s = (win[1] <= 45), (sw[1] <= 45)
             gg = _gaps(fam, r, True, atd)
             cs = (atd - ls[0]).days
             cpct = 100.0 * sum(1 for x in gg if x <= cs) / len(gg) if gg else 0.0
@@ -1021,7 +1107,7 @@ def _txt_up(n, r, at, kind, cla):
             if s1 < u0:
                 body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
                 return lead + body + tail + mig
-            if s0 <= u1 and not (when == '近几期内' and stxt == '近几期内'):
+            if s0 <= u1 and not (_near_u and _near_s):
                 if cpct >= 40:
                     body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
                     return lead + body + tail + mig
@@ -1032,13 +1118,10 @@ def _txt_up(n, r, at, kind, cla):
                         body = '要么先有一次普通 UP（%s），要么等%s（%s）' % (utxt, shop_word, stxt)
                     return lead + body + tail + mig
                 if u0 < s1:
-                    if utxt in ('近几期内', '近几个月内'):
-                        body = '下次露面大概率是普通 UP（%s）' % utxt
-                    else:
-                        body = '下次露面大概率是普通 UP，预计在 %s' % utxt
+                    body = '下次露面大概率是普通 UP（%s）' % utxt
                     return lead + body + tail + mig
 
-    if when in ('近几期内', '近几个月内'):
+    if _is_near_txt(when):
         body = ('%s大概率再有一次' % when) if lead else ('%s大概率 UP' % when)
     elif lead:
         body = '下次还很久，预计在 %s' % when
@@ -1048,7 +1131,39 @@ def _txt_up(n, r, at, kind, cla):
 
 
 def _txt_shop(n, r, at, kind):
-    """下次进店（该员所在池的进店位）的文案。"""
+    """下次进店文案：标准干员按「迁入中坚」规则切口径（2026-12-19 用户定）。
+
+    · 轮换池窗口起点已在迁入日之后 ⇒ 直接按中坚池口径（`kind='cla'`）算；
+    · 迁入日落在窗口范围内 ⇒ 两种情况都说（迁入前轮换池口径 / 迁入后中坚口径）。
+    """
+    if kind == 'std':
+        md = _mig_date(n, at, kind)
+        last = _last(n, True, at)
+        if md and last and not _future_hit(n, at, shop=True):
+            atd = _vis(at)
+            c = (atd - last[0]).days
+            w, _ns = _window('std', r, True, c, atd)
+            if w:
+                s0, s1 = _span_dates(w, atd)
+                if s0 >= md:
+                    t = _txt_shop_core(n, r, at, 'cla')
+                    return t + '（%s迁入中坚后按中坚节奏）' % _ym(md)
+                if md <= s1:
+                    lead = _shop_lead(n, at)
+                    a0, a1 = _plus(atd, w[0]), min(s1, md)
+                    if _is_near_txt(_when(w, atd)):
+                        part = '%s大概率进店' % _mspan(a0, a1)
+                    else:
+                        part = '预计在 %s' % _mspan(a0, a1)
+                    cb = _body_after(_txt_shop_core(n, r, at, 'cla'), lead)
+                    return (lead + '迁入前按轮换池节奏：' + part
+                            + '；若到 %s迁入中坚时仍未进店，之后按中坚节奏：%s'
+                            % (_ym(md), cb))
+    return _txt_shop_core(n, r, at, kind)
+
+
+def _txt_shop_core(n, r, at, kind, _no_mig=False):
+    """下次进店（该员所在池的进店位）的文案（core：只算给定池口径）。"""
     atd = _vis(at)
     fh = _future_hit(n, at, shop=True)
     if fh:
@@ -1068,9 +1183,7 @@ def _txt_shop(n, r, at, kind):
         c = (atd - _dd(base)).days
         win, ns = _rest_window(_first_gaps(fam, r, 'shop', atd), c)
     when = _when(win, atd)
-    if kind == 'cla' and win and when in ('近几期内', '近几个月内'):
-        when = _mspan(_plus(atd, win[0]), _plus(atd, win[2] + WIN_PAD))
-    mig = _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
+    mig = '' if _no_mig else _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
     lead, never = '', False
     if cur:
         lead = '正在进店位（%s）；' % _span_txt(cur[0], cur[1])
@@ -1099,7 +1212,7 @@ def _txt_shop(n, r, at, kind):
         body = ('已超历史常见区间，随时可能，但不宜当作近期事件'
                 if _beyond(_gaps(fam, r, True, atd), c) else '历史样本不足，暂不给时间')
         return lead + body + mig
-    if when in ('近几期内', '近几个月内'):
+    if _is_near_txt(when):
         body = '%s大概率进店' % when
     elif lead and not never:
         body = '下次还很久，预计在 %s' % when
