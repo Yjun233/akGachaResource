@@ -29,6 +29,7 @@
 """
 import sys
 import os
+import re
 import json
 import collections
 import datetime
@@ -521,26 +522,33 @@ def _is_near_txt(t):
     return bool(t) and t.startswith('近 ')
 
 
-def _when(win, at):
+def _when(win, at, cut=None):
     """(p25, p50, p75) → 月份窗口；起点就在本月时说「近 N 个月」（N 含本月）。
 
     2026-12-19 用户定：不再用「近几期内 / 近几个月内」这种带「几」的模糊代词。
     区间右端统一补 WIN_PAD 天（远期队列系统性偏早，见 WIN_PAD 注释）。
+    cut（可选）：把展示区间截到该日（迁入前口径不外溢过迁入节点；整段在 cut 后则压成 cut 当月）。
     """
     at = _d(at)
     if not win:
         return None
     a = _plus(at, win[0])
     b = _plus(at, win[2] + WIN_PAD)
+    if cut is not None:
+        cut = _d(cut)
+        if a > cut:
+            a = b = cut
+        elif b > cut:
+            b = cut
     if (a.year, a.month) == (at.year, at.month):
         n = (b.year - a.year) * 12 + (b.month - a.month) + 1
         return '近 %d 个月' % n
     return _mspan(a, b)
 
 
-def _win_txt(win, at):
-    """窗口 → 文案（与 _when 同口径，右端同样补 WIN_PAD）。"""
-    return _when(win, at)
+def _win_txt(win, at, cut=None):
+    """窗口 → 文案（与 _when 同口径，右端同样补 WIN_PAD；cut 见 _when）。"""
+    return _when(win, at, cut)
 
 
 _RSTATE = None
@@ -583,29 +591,68 @@ def _rerun(n, at):
 _MIG_HIST = None
 
 
-def _mig_hist():
-    """该服历次中坚迁入批次：[(date, {rarity: 人数})] 升序。
+_LIM_NAMES = None
+_MIG_GROUPS = None
 
-    三服日期不同（国服 3 月下旬~4 月上旬；国际服近三次 2024-11-22 / 2025-12-05 /
-    2026-10-09；繁中服 2025-11-18 / 2026-10-20）——不能统一硬编码成 3 月 26 日。
+
+def _lim_names():
+    """本服「限定寻访」（limspr/limcel/limsum）里出现过的干员名：用来识别「限定池首发组」。"""
+    global _LIM_NAMES
+    if _LIM_NAMES is None:
+        st = set()
+        for v in _banners().values():
+            if isinstance(v, dict) and v.get('type') in ('limspr', 'limcel', 'limsum'):
+                for o in v.get('upOperators') or []:
+                    n = _nm(o)
+                    if n:
+                        st.add(n)
+        _LIM_NAMES = st
+    return _LIM_NAMES
+
+
+def _mig_groups():
+    """未迁入、非限定干员 → 按**国服实装日**分的「首发卡池组」升序（三服同一份内容序，47 组）。
+
+    · 组＝同国服实装日的常驻首发；现行每组正好 6★+5★ 一对。同日五六星绝不跨批（三服 0 例外）。
+    · 不能按本服实装日排：EN/TC 有时与国服顺序不同（例 EN 鸿雪早于多萝西实装），但迁入跟内容走。
+    · 'limited' 标记该组是否出在限定寻访（含当期陪跑的常驻五六星）。
     """
+    global _MIG_GROUPS
+    if _MIG_GROUPS is None:
+        g = collections.defaultdict(list)
+        for v in P._v2_ops().values():
+            n = v.get('scName')
+            if not n or v.get(srv.CDK) or v.get('isLimited'):
+                continue
+            sc = str(v.get('scReleaseDate') or '')[:10]
+            if sc:
+                g[sc].append(n)
+        lim = _lim_names()
+        _MIG_GROUPS = [dict(date=d, names=sorted(ns), limited=any(x in lim for x in ns))
+                       for d, ns in sorted(g.items())]
+    return _MIG_GROUPS
+
+
+def _mig_hist():
+    """历次中坚迁入批次：[(批次日, 本批组数)] 升序（组按国服实装日）。"""
     global _MIG_HIST
     if _MIG_HIST is None:
-        b = collections.defaultdict(collections.Counter)
+        g = collections.defaultdict(set)
         for v in P._v2_ops().values():
             cd = v.get(srv.CDK)
-            if cd and v.get('rarity') in (5, 6):
-                b[str(cd)[:10]][v['rarity']] += 1
-        _MIG_HIST = sorted((_dd(d), cnt) for d, cnt in b.items())
+            sc = str(v.get('scReleaseDate') or '')[:10]
+            if cd and sc and v.get('scName') and not v.get('isLimited'):
+                g[str(cd)[:10]].add(sc)
+        _MIG_HIST = sorted((_dd(d), len(s)) for d, s in g.items())
     return _MIG_HIST
 
 
-def _mig_cut(r):
-    """下一批该星级的预计容量：本服近两批里该星级人数的最大值（至少 1）。"""
+def _mig_cut(r=None):
+    """下一批的预计组容量：本服近两批组数的较大值（SC 8 / EN 7 / TC 8）；参数 r 仅兼容旧调用。"""
     rows = _mig_hist()
     if not rows:
         return 7
-    vals = [cnt.get(r, 0) for _, cnt in rows[-2:]]
+    vals = [n for _, n in rows[-2:]]
     return max(vals) if vals and max(vals) > 0 else 7
 
 
@@ -633,34 +680,67 @@ def _mig_next_date(at, step=1):
         return datetime.date(y, last.month, 28)
 
 
-def _mig_qkey(w):
-    """排队用的实装日：本服实装日在用；没有则用「国服实装日 + 跨服滞后中位」估计（排到队尾）。"""
-    rd = w.get(srv.REL)
-    if rd:
-        return str(rd)[:10]
-    sc = w.get('scReleaseDate')
-    if not sc:
-        return '9999-99-99'
-    d = _dd(sc)
-    st = _rel_lag()
-    if st:
-        d = d + datetime.timedelta(days=st[1])
-    return d.isoformat()
+def _mig_boundaries(groups=None):
+    """「限定池首发组」之前的累计组数边界（升序，排除 0）——历批都止于限定池组前。"""
+    groups = groups if groups is not None else _mig_groups()
+    return [i for i, g in enumerate(groups) if g['limited'] and i >= 1]
+
+
+def _mig_cutoff(step):
+    """第 step 批结束时的累计组数：容量步进后贴到最近的「限定池前」边界（并列取较晚）。"""
+    groups = _mig_groups()
+    bounds = _mig_boundaries(groups)
+    cap = _mig_cut()
+    cum = 0
+    for _ in range(max(1, step)):
+        target = cum + cap
+        cand = [b for b in bounds if b > cum]
+        if cand:
+            cum = min(cand, key=lambda b: (abs(b - target), -b))
+        else:
+            cum = target
+    return min(cum, len(groups))
+
+
+def _mig_step(rk):
+    """组位次 → 第几批迁入（1=下一批）。"""
+    for k in range(1, 12):
+        if rk <= _mig_cutoff(k):
+            return k
+    return 12
 
 
 def _migrate(n):
-    """(位次, 同星级队列长度)，仅未迁入的非限定干员；五六星各自排队（12-19 用户定）。"""
+    """(组位次, 组总数)：未迁入非限定干员按「国服实装日组」排队（同组 5★+6★ 同批，2026-12-19 改）。"""
     v = P._v2_ops().get(n) or {}
-    r = v.get('rarity')
     if v.get(srv.CDK) or v.get('isLimited'):
         return None, 0
-    q = sorted((_mig_qkey(w), w['scName']) for w in P._v2_ops().values()
-               if not w.get(srv.CDK) and not w.get('isLimited')
-               and w.get('rarity') == r and w.get('scName'))
-    names = [x[1] for x in q]
-    if n not in names:
+    for i, g in enumerate(_mig_groups(), 1):
+        if n in g['names']:
+            return i, len(_mig_groups())
+    return None, 0
+
+
+def _mig_rank(n):
+    """(本星级位次, 本星级未迁入总数)：**文案展示用，六星 / 五星各排各的队**（2026-12-19 用户定）。
+
+    · 队序＝`_mig_groups()` 组序，同组内按名；组只是「同批」单元，不拿来计数。
+    · 三服现行每组 1×6★+1×5★ 共 47 组 ⇒ 各星级各 47 人，位次数值与组位次相同，但口径独立。
+    · 批次判定仍用组位次（`_migrate` / `_mig_step`），这里是纯展示。
+    """
+    v = P._v2_ops().get(n) or {}
+    r = v.get('rarity')
+    if not r:
         return None, 0
-    return names.index(n) + 1, len(names)
+    ops = P._v2_ops()
+    seen = 0
+    hit = None
+    for g in _mig_groups():
+        same = [x for x in g['names'] if (ops.get(x) or {}).get('rarity') == r]
+        if n in same and hit is None:
+            hit = seen + same.index(n) + 1
+        seen += len(same)
+    return hit, seen
 
 
 class Cla(object):
@@ -891,21 +971,15 @@ def _mig_note(n, at, kind, wend=None):
     rk, tot = _migrate(n)
     if not rk:
         return ''
-    r = (P._v2_ops().get(n) or {}).get('rarity')
-    cut = _mig_cut(r)
-    if rk <= cut:
-        md = _mig_next_date(at, 1)
-        if md and wend and wend < md:
-            return ''
-        if md:
-            return '（%d 年 %d 月会迁入中坚，此后明显变慢）' % (md.year, md.month)
-    if rk <= 2 * cut:
-        md = _mig_next_date(at, 2)
-        if md and wend and wend < md:
-            return ''
-        if md:
-            return '（约 %d 年 %d 月迁入中坚，此后明显变慢）' % (md.year, md.month)
-    return ''
+    step = _mig_step(rk)
+    if step > 2:
+        return ''
+    md = _mig_next_date(at, step)
+    if not md or (wend and wend < md):
+        return ''
+    if step == 1:
+        return '（%d 年 %d 月会迁入中坚，此后明显变慢）' % (md.year, md.month)
+    return '（约 %d 年 %d 月迁入中坚，此后明显变慢）' % (md.year, md.month)
 
 
 def _ym(d):
@@ -929,10 +1003,7 @@ def _mig_date(n, at, kind):
     rk, tot = _migrate(n)
     if not rk:
         return None
-    r = (P._v2_ops().get(n) or {}).get('rarity')
-    cut = _mig_cut(r) or 7
-    step = max(1, (rk - 1) // cut + 1)
-    return _mig_next_date(at, step)
+    return _mig_next_date(at, _mig_step(rk))
 
 
 def _up_lead(n, at):
@@ -968,6 +1039,41 @@ def _body_after(txt, lead):
     return b
 
 
+def _brief_up(txt):
+    """两说时把「下次UP」正文压成短句（2026-12-19 用户样例）。
+
+    在 X 普通 UP，或者在 Y 进店 / 在 X 进店 / 在 X 普通 UP 或进店都有可能 / 在 X 普通 UP。
+    认不出的形态原样返回。
+    """
+    t = txt.strip()
+    m = re.match(r'^下次露面普通 UP 和(?:直接)?进店都有可能：普通 UP 预计在 (.*?)，(?:直接)?进店预计在 (.*)$', t)
+    if m:
+        return '在 %s普通 UP，或者在 %s进店' % (m.group(1), m.group(2))
+    m = re.match(r'^要么先有一次普通 UP（(.*?)）；要么等(?:直接)?进店（(.*?)）$', t)
+    if m:
+        return '在 %s普通 UP，或者在 %s进店' % (m.group(1), m.group(2))
+    m = re.match(r'^(.*)会有一次露面，是普通 UP 还是(?:直接)?进店不好说$', t)
+    if m:
+        return '在 %s普通 UP 或进店都有可能' % m.group(1)
+    m = re.match(r'^下次露面大概率是(?:直接)?进店（(.*)）$', t)
+    if m:
+        return '在 %s进店' % m.group(1)
+    if t.startswith('预计在 ') and not t.startswith('预计在 近'):
+        return '在 %s普通 UP' % t[len('预计在 '):]
+    if t.startswith('预计 ') and not t.startswith('预计 近'):
+        return '在 %s普通 UP' % t[len('预计 '):]
+    return t
+
+
+def _brief_span(txt):
+    """两说时把「下次进店」正文压成「在 X」。"""
+    t = txt.strip()
+    for pre in ('预计在 ', '预计 '):
+        if t.startswith(pre):
+            return '在 ' + t[len(pre):]
+    return t
+
+
 def _txt_up(n, r, at, kind, cla):
     """下次 UP 文案：标准干员按「迁入中坚」规则切口径（2026-12-19）。"""
     if kind == 'std':
@@ -984,14 +1090,14 @@ def _txt_up(n, r, at, kind, cla):
                     t = _txt_up_core(n, r, at, 'cla', cla)
                     return t + '（%s迁入中坚后按中坚节奏）' % _ym(md)
                 if md <= u1:
-                    b_std = _body_after(_txt_up_core(n, r, at, 'std', cla, _no_mig=True), lead)
+                    b_std = _body_after(_txt_up_core(n, r, at, 'std', cla, _no_mig=True, _cut=md), lead)
                     b_cla = _body_after(_txt_up_core(n, r, at, 'cla', cla), lead)
-                    return (lead + '迁入前按轮换池节奏：' + b_std
-                            + '；迁入后按中坚节奏：' + b_cla)
+                    return (lead + '预计要么是轮换池：' + _brief_up(b_std)
+                            + '；要么是中坚池：' + _brief_up(b_cla))
     return _txt_up_core(n, r, at, kind, cla)
 
 
-def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
+def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
     """下次 UP 的文案（core：只算给定池口径）。"""
     atd = _vis(at)
     fh = _future_hit(n, at)
@@ -1007,7 +1113,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
     c = (atd - last[0]).days if last else ((atd - _dd(base)).days if base else None)
     fam = 'cla' if kind == 'cla' else 'std'
     win, ns = _window(fam, r, False, c, atd) if c is not None else (None, 0)
-    when = _when(win, atd)
+    when = _when(win, atd, _cut)
     mig = '' if _no_mig else _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
 
     rk, rd, rrank = _rerun(n, at)
@@ -1021,7 +1127,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
             elif u0 >= r0:
                 return '等 %s的单六复刻（比常规 UP 更早）' % _mspan(r0, r1)
             else:
-                return '要么 %s左右常规 UP，要么一直等到 %s左右的复刻' % (
+                return '要么 %s左右常规 UP；要么一直等到 %s左右的复刻' % (
                     _mspan(u0, u1), _mspan(r0, r1))
         else:
             return '等 %s的单六复刻' % _mspan(r0, r1)
@@ -1032,7 +1138,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
     if not last:
         fg = _first_gaps(fam, r, 'up', atd) if c is not None else []
         fwin, fns = _rest_window(fg, c) if fg else (None, 0)
-        fwhen = _when(fwin, atd)
+        fwhen = _when(fwin, atd, _cut)
         hint = ''
         if fwin is None and fg and c is not None:
             tn, _, tmx = _tail_hint(fg, c)
@@ -1083,7 +1189,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
                 if _utxt == _stxt:
                     body = '%s会有一次露面，是先有一次普通 UP、还是直接首次进店不好说' % _utxt
                 else:
-                    body = '要么在 %s有一次普通 UP，要么等到 %s首次进店' % (_utxt, _stxt)
+                    body = '要么在 %s有一次普通 UP；要么等到 %s首次进店' % (_utxt, _stxt)
             else:
                 body = '首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s' % (
                     _utxt, _stxt)
@@ -1095,7 +1201,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
         if sw:
             s0, s1 = _plus(atd, sw[0]), _plus(atd, sw[2])
             u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
-            stxt, utxt = _win_txt(sw, atd), _win_txt(win, atd)
+            stxt, utxt = _win_txt(sw, atd, _cut), _win_txt(win, atd, _cut)
             shop_word = '直接进店' if kind == 'cla' else '进店'
             _near_u, _near_s = (win[1] <= 45), (sw[1] <= 45)
             gg = _gaps(fam, r, True, atd)
@@ -1115,10 +1221,14 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False):
                     if utxt == stxt:
                         body = '%s会有一次露面，是普通 UP 还是进店不好说' % utxt
                     else:
-                        body = '要么先有一次普通 UP（%s），要么等%s（%s）' % (utxt, shop_word, stxt)
+                        body = '要么先有一次普通 UP（%s）；要么等%s（%s）' % (utxt, shop_word, stxt)
                     return lead + body + tail + mig
                 if u0 < s1:
-                    body = '下次露面大概率是普通 UP（%s）' % utxt
+                    if utxt == stxt:
+                        body = '%s会有一次露面，是普通 UP 还是%s不好说' % (utxt, shop_word)
+                    else:
+                        body = '下次露面普通 UP 和%s都有可能：普通 UP 预计在 %s，%s预计在 %s' % (
+                            shop_word, utxt, shop_word, stxt)
                     return lead + body + tail + mig
 
     if _is_near_txt(when):
@@ -1151,14 +1261,10 @@ def _txt_shop(n, r, at, kind):
                 if md <= s1:
                     lead = _shop_lead(n, at)
                     a0, a1 = _plus(atd, w[0]), min(s1, md)
-                    if _is_near_txt(_when(w, atd)):
-                        part = '%s大概率进店' % _mspan(a0, a1)
-                    else:
-                        part = '预计在 %s' % _mspan(a0, a1)
-                    cb = _body_after(_txt_shop_core(n, r, at, 'cla'), lead)
-                    return (lead + '迁入前按轮换池节奏：' + part
-                            + '；若到 %s迁入中坚时仍未进店，之后按中坚节奏：%s'
-                            % (_ym(md), cb))
+                    part = '在 %s' % _mspan(a0, a1)
+                    cb = _brief_span(_body_after(_txt_shop_core(n, r, at, 'cla'), lead))
+                    return (lead + '预计要么是轮换池：' + part
+                            + '；要么是中坚池：' + cb)
     return _txt_shop_core(n, r, at, kind)
 
 
@@ -1238,23 +1344,8 @@ def _cla_dates(at, k=3):
     return out
 
 
-def _txt_cla(n, cla, at):
-    """下次中坚甄选：最可能在某月那期，也可能拖到再下一期。"""
-    if n not in cla.m.cd:
-        return ''
-    r, miss, ahead = cla.state(n)
-    per = _cla_dates(at, 3)
-    if not per:
-        return ''
-    hit, still = [], 1.0
-    for i, (pv, cnt) in enumerate(ahead):
-        if i >= len(per):
-            break
-        q = (pv or 0.0) if cnt >= 5 else 0.0
-        hit.append((still * q, per[i]))
-        still *= (1 - q)
-    if not any(x[0] > 0 for x in hit):
-        return '缺席时长过久，暂无历史规律参考，接下来哪期都有可能。'
+def _cla_phrase(hit):
+    """hit=[(落在该期的无条件概率, 期日)]（最近期起）→ 四档措辞（§6.0.2b）。"""
     ym = lambda d: '%d 年 %d 月' % (d.year, d.month)
     first = hit[0]
     order = sorted(hit, key=lambda x: -x[0])
@@ -1278,26 +1369,73 @@ def _txt_cla(n, cla, at):
     return s0
 
 
+def _txt_cla(n, cla, at):
+    """下次中坚甄选：最可能在某月那期，也可能拖到再下一期。"""
+    if n not in cla.m.cd:
+        return ''
+    r, miss, ahead = cla.state(n)
+    per = _cla_dates(at, 3)
+    if not per:
+        return ''
+    hit, still = [], 1.0
+    for i, (pv, cnt) in enumerate(ahead):
+        if i >= len(per):
+            break
+        q = (pv or 0.0) if cnt >= 5 else 0.0
+        hit.append((still * q, per[i]))
+        still *= (1 - q)
+    if not any(x[0] > 0 for x in hit):
+        return '缺席时长过久，暂无历史规律参考，接下来哪期都有可能。'
+    return _cla_phrase(hit)
+
+
+def _txt_cla_future(n, cla, at, md):
+    """**未迁入的标准干员**：受中坚影响时同步预测「下次中坚甄选」（2026-12-19 用户定）。
+
+    · 迁入前没有甄选资格 ⇒ 只从 md 之后的第一期甄选起算；
+    · 刚入池按「缺席 0 次」起算（与 `Cla._curve` 的 miss 口径一致：从迁入后第一期开始计数）；
+    · 四档措辞同 `_txt_cla`，句首注明「迁入中坚（YYYY 年 M 月）后」。
+    """
+    r = (P._v2_ops().get(n) or {}).get('rarity')
+    per = [d for d in _cla_dates(at, 16) if d >= md]
+    if not per:
+        return ''
+    hit, still = [], 1.0
+    for i, d in enumerate(per[:3]):
+        a, b = cla.C[r].get(i, [0, 0])
+        q = (a / b) if b >= 5 else 0.0
+        hit.append((still * q, d))
+        still *= (1 - q)
+    if not any(x[0] > 0 for x in hit):
+        return ''
+    return '迁入中坚（%d 年 %d 月）后，' % (md.year, md.month) + _cla_phrase(hit)
+
+
 def _txt_migrate(n, at, kind):
-    """迁入中坚：五六星各算各的队列（12-19 用户指出原来混合计数）；各服用本服批次月。"""
+    """迁入中坚：按国服实装日组排队（同组 5★+6★ 同批）；下一批截止贴到最近的限定池前边界。
+
+    文案位次按**星级各排各的队**（`_mig_rank`）；批次判定仍用组位次 `_mig_step`。
+    """
     if kind == 'cla':
         return ''
     rk, tot = _migrate(n)
     if not rk:
         return ''
-    r = (P._v2_ops().get(n) or {}).get('rarity')
-    cut = _mig_cut(r)
-    pres = '未迁入队列第 %d / %d 位' % (rk, tot)
+    step = _mig_step(rk)
+    rkk, totk = _mig_rank(n)
+    rar = (P._v2_ops().get(n) or {}).get('rarity')
+    star = {6: '六星', 5: '五星'}.get(rar, '')
+    pres = '%s未迁入队列第 %d / %d 位' % (star, rkk, totk)
     d1, d2, d3 = _mig_next_date(at, 1), _mig_next_date(at, 2), _mig_next_date(at, 3)
-    if rk <= cut and d1:
+    if step == 1 and d1:
         return '%s，下一批（%d 年 %d 月）大概率迁入，之后 UP 会明显变慢' % (
             pres, d1.year, d1.month)
-    if rk <= 2 * cut and d2:
+    if step == 2 and d2:
         return '%s，约 %d 年 %d 月（再下一批）可能迁入，之后 UP 会明显变慢' % (
             pres, d2.year, d2.month)
-    if rk <= 3 * cut and d3:
+    if step == 3 and d3:
         return '%s，约 %d 年 %d 月前后迁入（按每批约 %d 位外推）' % (
-            pres, d3.year, d3.month, cut)
+            pres, d3.year, d3.month, _mig_cut())
     return '%s，短期不会迁入' % pres
 
 
@@ -1342,6 +1480,13 @@ def main():
             rec['next_up'] = _txt_up(n, r, AT, kind, cla) if 'up' in WANT else ''
             rec['next_shop'] = _txt_shop(n, r, AT, kind) if 'shop' in WANT else ''
             rec['next_cla'] = _txt_cla(n, cla, AT) if 'cla' in WANT else ''
+            if not rec['next_cla'] and kind == 'std' and 'cla' in WANT:
+                _ut = rec['next_up'] or _txt_up(n, r, AT, kind, cla)
+                _st = rec['next_shop'] or _txt_shop(n, r, AT, kind)
+                if '迁入' in _ut + _st or '中坚池' in _ut + _st:
+                    _md = _mig_date(n, AT, 'std')
+                    if _md:
+                        rec['next_cla'] = _txt_cla_future(n, cla, AT, _md)
             rec['migrate'] = _txt_migrate(n, AT, kind) if 'migrate' in WANT else ''
         rows.append(rec)
 

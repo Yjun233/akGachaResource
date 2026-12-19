@@ -49,8 +49,8 @@
   },
   "predictions": {
     "asOf": "2026-12-19",
-    "modelVersion": "2026.12.19-3",
-    "modelHash": "11f17036ad4e5630f62fc0f6833d729aab388e1d8e1cfd8a7a5e6ee355d23974"
+    "modelVersion": "2026.12.19-7",
+    "modelHash": "e1ee8f6fbf352d88e638fe709545155f424cff69f07f4fbf87fa794be81daffa"
   },
   "defaultServer": "sc",
   "servers": [
