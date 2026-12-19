@@ -24,14 +24,20 @@
 ⚠️ 复制时**统一换成 LF 换行**（源文件里 who.py / cla_newpool.py / single_rerun_window.py
    是 CRLF）。仓库的 .gitattributes 是 `* text=auto eol=lf`，CRLF 提交后本来也会被转成
    LF —— 先在打包时就转掉，manifest 的 sha256 才对得上 CI 检出后真正跑的那份文件。
+⚠️ 复制时**删掉全部 `#` 注释**（整行 + 行尾）。文档字符串 / 三引号说明**保留**（它们不是
+   注释，删了会改变 `__doc__`）；shebang 与编码声明行也保留（删了解释器认不出编码）。
+   所以仓库里这 6 个文件是「去过注释的发布副本」，要读带注释的原版请看 `source` 记录的
+   源目录 —— 逻辑改动一律在源目录做，再回来跑一次本脚本。
 """
 import argparse
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
 import sys
+import tokenize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TZ = datetime.timezone(datetime.timedelta(hours=8))
@@ -67,6 +73,52 @@ def norm_bytes(path):
     """
     with open(path, 'rb') as f:
         return f.read().replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+
+
+def strip_comments(text):
+    """删掉 `#` 注释（整行 + 行尾），文档字符串原样保留。
+
+    用 tokenize 定位 COMMENT token 再按列裁剪 —— 比正则安全：字符串 / 三引号 / f-string
+    里的 `#` 不会被误伤。保留第 1 行 shebang 和第 1~2 行的编码声明（删了解释器认不出
+    编码，那两行本身也是 `#`）。
+    """
+    lines = text.split('\n')
+    keep = set()
+    for i in (1, 2):
+        s = lines[i - 1].strip() if i <= len(lines) else ''
+        if s.startswith('#!') or re.match(r'^#.*coding[:=]', s):
+            keep.add(i)
+    whole, tail = set(), {}
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type != tokenize.COMMENT:
+            continue
+        row, col = tok.start
+        if row in keep:
+            continue
+        if not lines[row - 1][:col].strip():
+            whole.add(row)              # 整行都是注释 → 整行丢掉
+        else:
+            tail[row] = col             # 行尾注释 → 裁到代码末尾
+    out = []
+    for i, line in enumerate(lines, start=1):
+        if i in whole:
+            continue
+        if i in tail:
+            line = line[:tail[i]].rstrip()
+        out.append(line)
+    return '\n'.join(out)
+
+
+def load_src(path):
+    """源文件 → 进仓库的字节：LF 换行 + 去注释，并做一次语法自检。"""
+    text = norm_bytes(path).decode('utf-8')
+    out = strip_comments(text)
+    try:
+        compile(out, os.path.basename(path), 'exec')
+    except SyntaxError as e:
+        sys.exit('✗ 去注释后语法错误：%s 第 %s 行：%s（打包中止）'
+                 % (os.path.basename(path), e.lineno, e.msg))
+    return out.encode('utf-8')
 
 
 def bundle_hash(shas):
@@ -109,7 +161,7 @@ def main():
     if missing:
         sys.exit('✗ 来源目录缺脚本：%s' % '、'.join(missing))
 
-    raw = {n: norm_bytes(os.path.join(src, n)) for n in names}
+    raw = {n: load_src(os.path.join(src, n)) for n in names}
     src_sha = {n: hashlib.sha256(raw[n]).hexdigest() for n in names}
     new_hash = bundle_hash(src_sha)
 
@@ -161,7 +213,7 @@ def main():
         f.write('\n')
 
     changed = '未变' if old_mf.get('modelHash') == new_hash else '内容有更新'
-    print('✓ 已打包 %d 个脚本 → predictor/' % len(names))
+    print('✓ 已打包 %d 个脚本 → predictor/（已去注释）' % len(names))
     print('  来源：%s' % mf['source'])
     print('  版本：%s（%s）' % (ver, changed))
     print('  模型哈希：%s' % new_hash)

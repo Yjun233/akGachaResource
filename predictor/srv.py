@@ -19,7 +19,7 @@
 """
 import os, sys
 
-_env = os.environ.get('ARK_SERVER')      # 多进程回测的子进程拿不到父 argv，用环境变量传递
+_env = os.environ.get('ARK_SERVER')
 CODE = _env if _env in ('sc', 'en', 'tc') else 'sc'
 for _a in sys.argv:
     if _a in ('--en', '--server=en'):
@@ -28,15 +28,8 @@ for _a in sys.argv:
         CODE = 'tc'
     if _a in ('--sc', '--server=sc'):
         CODE = 'sc'
-# ⚠️ 繁中服（tc）数据自 2026-10-12 起入库，但**进店史阈值尚未单独标定**，
-#    目前沿用国服的 22/18。要正式启用需按方案第 7 章的流程重跑网格。
 NAME = {'sc': '国服', 'en': '国际服', 'tc': '繁中服'}[CODE]
 
-# ★ 路径配置（2026-12-18，规范可搬运）：默认与原来一致（数据目录仍指本机 Arkstore；
-#   根目录取 tools/ 的上一级）。把单干员预测搬到别处/别的机器时，用环境变量覆盖，不改代码：
-#     ARK_DATA_DIR  数据目录（operators.json / banners_*.json / skins_… 等所在的 data 目录）
-#     ARK_ROOT      工作区根（overlay.json、plans/ 在这里；默认 = tools/ 的上一级）
-#   两者带不带结尾斜杠都行；下面统一成以 '/' 结尾（历史上 D 按字符串拼接用）。
 def _dir_env(_name, _default):
     _v = (os.environ.get(_name) or _default).replace('\\', '/')
     return _v if _v.endswith('/') else _v + '/'
@@ -45,20 +38,9 @@ def _dir_env(_name, _default):
 ROOT = _dir_env('ARK_ROOT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = _dir_env('ARK_DATA_DIR', 'E:/Arkstore/akGachaWorkSpace/akGachaResource/data/')
 
-REL = '%sReleaseDate' % CODE                            # 实装日字段
-CDK = '%sClassicDate' % CODE                            # 中坚迁入日字段
-#   ↑ 2026-10-12 用户改库后统一：国服原先叫 classicDate（无前缀），现三服一致为 {CODE}ClassicDate
+REL = '%sReleaseDate' % CODE
+CDK = '%sClassicDate' % CODE
 
-# ★ 干员名字段（2026-10-12 用户改库后：按服分列）
-#   operators.json  → scName / enName / tcName（另有 jpName）
-#   banners_*.json  → upOperators 里**只有** scCharName（不按服分列）
-#
-# ⚠️ 关键在于两边必须落在**同一套名字**上：
-#    banners 提供 UP 履历（冷却 cup / 出场 dup / 进店 csh 的 key），
-#    operators 提供实装日 rel 与中坚迁入日 cd（按 {CODE} 取不同日期列）。
-#    若 operators 按 enName、banners 按 scCharName，两个字典的键就对不上，
-#    冷却与实装日会静默错位回零。故统一取国服名 scName / scCharName，
-#    日期列仍按 {CODE}ReleaseDate / {CODE}ClassicDate 分服取。
 NAME_KEY = 'scName'
 CHAR_KEY = 'scCharName'
 
@@ -170,7 +152,7 @@ def normalize_order(b):
     return b
 
 
-_OV_NOTICE = set()     # overlay 去重提示的去重集合（同一进程内只提示一次）
+_OV_NOTICE = set()
 
 
 def load_all(L):
@@ -180,38 +162,14 @@ def load_all(L):
         if os.path.exists(D + mid):
             b.update(L(mid))
             break
-    # ★ 2026-12-18：banners_oth_{CODE}.json —— collab（联动寻访）/ stdnew（跨年欢庆·标准）/
-    #   clanew（跨年欢庆·中坚）。日历型卡池（upOperators 为空），与 main/cla 同属数据库层
-    #   （优先于 custom / overlay）。按 key 并入，撞 key 时以 main/cla 为准。
     for _k, _v in load_oth(L).items():
         if _k not in b:
             b[_k] = _v
-    # ★ 官宣 overlay（2026-10-19，用户提议）：官方已公布但**尚未入库**的名单，
-    #   预测/宏观前合并进内存，等效于「已入库」——模型把它当历史期，
-    #   下一期的冷却/进店史/期号（T = N+1）自动正确。
-    #   文件：E:/WorkBuddyFiles/轮换饼学/overlay.json（用户维护），格式（2026-10-19 定）：
-    #   { "version": 3, "exportedAt": "...", "banners": [
-    #       { "scName":..., "type":..., "startDate":..., "endDate":...,
-    #         "upOperators":[{...isShop...}], "server": "sc|en|tc", "uid": n }, ... ] }
-    #   也兼容顶层数组或 {"items": [...]}。条目里 server 字段决定合并进哪一服。
-    #   ★ 2026-12-02 加保险：overlay 与正式库出现**同一个卡池**（type+startDate 相同）时
-    #   不再静默覆盖/重复追加，而是先比对名单——
-    #     · 完全一致（名字/星级/进店位）⇒ 忽略 overlay 这一条，正式库为准，打印一行提示；
-    #     · 不一致 ⇒ 直接中止（SystemExit），把两边的名单都打出来，不允许悄悄继续。
-    #   逃生口：`OVERLAY_CONFLICT=force` 时降级为警告并覆盖（仅用于假设推演实验）。
-    #   （旧行为：key 不同就会重复追加 ⇒ 同一 startDate 出现两次、期号虚高一位。）
-    # ★ 2026-11-30：`OVERLAY_FILE` 环境变量可指向另一份 overlay（做「假设推演」用），
-    #   默认仍是工作空间根的 overlay.json —— 不改默认行为。
-    # ★ 正式库索引：(type, startDate) → banner，供下面的重叠检测用
     _dbidx = {}
     for _k, _v in b.items():
         if isinstance(_v, dict) and _v.get('startDate'):
             _dbidx[(_v.get('type'), str(_v.get('startDate'))[:10])] = _v
 
-    # ★ 自定义卡池 banners_custom_{CODE}.json（2026-12-18 接入）
-    #   优先级：数据库其它卡池 JSON（main/cla） > custom > overlay.json
-    #   · 与数据库同 (type, startDate) ⇒ 数据库为准，跳过 custom（只提示一次）
-    #   · 与 overlay 同池 ⇒ 由下面的重叠检测接管：名单一致→忽略 overlay；不一致→中止
     for _k, _v in load_custom(L).items():
         _t = _v.get('type')
         _sd = str(_v.get('startDate') or '')[:10]
@@ -225,7 +183,6 @@ def load_all(L):
                 print('ℹ️ custom 卡池与数据库同池（%s %s %s）→ 以数据库为准，跳过 custom'
                       % (CODE.upper(), _t, _sd))
             continue
-        # 与 overlay 同构：重排 [陪跑..., 进店]（下游按位置取）
         _v['upOperators'] = sorted(_v.get('upOperators') or [],
                                    key=lambda o: 1 if o.get('isShop') else 0)
         b[_k] = _v
@@ -257,20 +214,14 @@ def load_all(L):
             for item in items:
                 if not isinstance(item, dict):
                     continue
-                # 新格式：条目本身就是 banner（带 server 字段）；兼容旧的 {banner:...} 包装
                 bn = item.get('banner') or item
                 if not bn.get('upOperators') or item.get('server') != CODE:
                     continue
                 key = bn.get('scName') or ('overlay_%s_%s' % (
                     CODE, bn.get('startDate', '?')))
-                # ⚠️ 正式库约定 upOperators 顺序 = [陪跑..., 进店]（isShop=False 在前），
-                #    first_gap() 等按位置取 g6[1] 当进店者。用户手写的官宣 json 常是
-                #    [进店, 陪跑]，必须在这里统一重排，否则首次进店节奏 d 会算错
-                #    （EN 178 实测：进店者被当成陪跑的伊内丝 → d 虚高成 3）。
                 bn['upOperators'] = sorted(
                     bn.get('upOperators') or [],
                     key=lambda o: 1 if o.get('isShop') else 0)
-                # ★ 重叠检测（2026-12-02）：与正式库同一卡池时，比对名单
                 _typ = bn.get('type')
                 _sd = str(bn.get('startDate'))[:10]
                 if not _typ:
@@ -282,7 +233,6 @@ def load_all(L):
                 _dup = _dbidx.get((_typ, _sd))
                 if _dup is not None:
                     if _sig(_dup.get('upOperators')) == _sig(bn['upOperators']):
-                        # load_all 会被多次调用（predict 内多处以不同目的读取），提示只打一次
                         _mk = (CODE, _typ, _sd)
                         if _mk not in _OV_NOTICE:
                             _OV_NOTICE.add(_mk)
@@ -307,23 +257,10 @@ def load_all(L):
                         _OV_NOTICE.add(_mk)
                         print(_msg + '   ⚠️ OVERLAY_CONFLICT=force：按 overlay 覆盖正式库。\n'
                               + '=' * 84)
-                # 与正式库同构：过一遍 norm（scCharName → name）
                 b[key] = norm_banners({key: bn})[key]
-        except Exception as e:      # overlay 坏了不能阻塞预测，但必须出声
+        except Exception as e:
             print('⚠️ overlay.json 读取失败（已忽略）：%r' % e)
 
-    # ★★ 顺序归一（2026-11-05）：只要 isShop 正确，upOperators 的**顺序无所谓**——
-    #    这里统一重排成 [陪跑..., 进店]（isShop=False 在前），因为下游
-    #    predict.slots() / first_gap() 是**按位置**取的：
-    #      slots():    g6[0]=陪跑  g6[1]=进店   g5[:2]=两个陪跑  g5[2]=进店
-    #      first_gap():g6[1] 当进店者 → 算「首次进店节奏 d」
-    #    用户 2026-11-05 把正式库改成了「按稀有度分组、组内进店在前」
-    #    （double 的五人是 [6店, 6陪, 5店, 5陪, 5陪]），不重排会让进店/陪跑
-    #    **整体互换**——实测进店位最高概率从 55% 摊平到 10.8%、首次进店 d 也算错。
-    #    ⚠️ 必须对所有 banner 做（不只 overlay），否则正式库与 overlay 两套顺序打架。
-    #    ⚠️ 用稳定排序：同 isShop 的保持原相对顺序（single/限定池全 False，不受影响）。
-    # ★ 补齐 upOperators 的 name 字段（= scCharName 的复制）：下游大量代码写 o['name']，
-    #   而正式库只有 scCharName。以前靠各工具自己 norm，容易漏（deepdive 就漏了）。
     norm_banners(b)
     return normalize_order(b)
 

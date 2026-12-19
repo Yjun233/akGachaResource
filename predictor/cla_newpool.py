@@ -28,9 +28,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import srv
 
-ANNUAL = 364        # 52 周；三服年度规律的实测间隔
-TOL = 7             # 年度规律的容差（天）
-GRID = 14           # 中坚一格 = 14 天
+ANNUAL = 364
+TOL = 7
+GRID = 14
 
 
 def _dd(x):
@@ -86,7 +86,6 @@ def vacancies():
 
 NON_STAND = {'single', 'joint', 'stdfes', 'clafes',
              'limspr', 'limcel', 'limsum', 'mainfes', 'five',
-             # ★ 2026-12-18：banners_oth 三类（联动 / 跨年欢庆·标准 / 跨年欢庆·中坚）也算活动池
              'collab', 'stdnew', 'clanew'}
 
 
@@ -102,7 +101,6 @@ def _load_code(code):
             d = json.load(fh)
         bs = d.get('banners', d) if isinstance(d, dict) else d
         out += list(bs.values()) if isinstance(bs, dict) else bs
-    # ★ 2026-12-18：自定义卡池（优先级：正式库 > custom；同 type+startDate 跳过 custom）
     cf = srv.D + 'banners_custom_%s.json' % code
     if os.path.exists(cf):
         try:
@@ -220,8 +218,6 @@ def estimate(start0=None, horizon_days=100):
     lim = start0 + datetime.timedelta(days=horizon_days)
     vs = vacancies()
     gs = [(vs[i] - vs[i - 1]).days for i in range(1, len(vs))]
-    # ★ 2026-12-18：数据库已登记未来必new格（banners_oth·clanew）→ 直接照登记日，不再外推。
-    #   （若把登记的未来格当「上一次」再 +364，会跳过眼前这格；故优先于下面所有分支。）
     known_fut = [d for d in known_clanew() if start0 <= d <= lim]
     if known_fut:
         return dict(mode='known', history=vs, gaps=gs, point=known_fut[0],
@@ -249,11 +245,6 @@ def estimate(start0=None, horizon_days=100):
             cur += datetime.timedelta(days=ANNUAL)
         basis = '年度规律：间隔 %s 天（≈364）' % ' / '.join(str(g) for g in gs[-2:])
     elif lag and _sc_next(start0):
-        # ⭐ 主判据（2026-12-09 用户定）：外服 = **国服必new + 该服相对国服的开池滞后**。
-        #   不能用必new自己的间隔（252/266 天只有 2 个样本，它反映的是「该服追赶
-        #   进度的短期速度」，外推会把 8.6 个月当成长期节奏 → 严重偏早，
-        #   实测会把繁中下一次从 2027-06 错成 2027-02）。
-        #   其他卡池有上百个样本、滞后是稳定量（EN ~159 / TC ~186），用它定位才靠得住。
         base = _sc_next(start0)
         point = base + datetime.timedelta(days=lag['median'])
         lo = base + datetime.timedelta(days=lag['lo'])
@@ -269,7 +260,7 @@ def estimate(start0=None, horizon_days=100):
         basis = ('国服基准 %s ＋ 本服开池滞后 %d 天（近 %d 个活动池，%d~%d）'
                  % (base.isoformat(), lag['median'], lag['n'], lag['lo'], lag['hi']))
     else:
-        med = int(round(statistics.median(gs)))   # 2 个样本时取均值，不用 upper 偏右
+        med = int(round(statistics.median(gs)))
         lo = last + datetime.timedelta(days=min(gs))
         hi = last + datetime.timedelta(days=max(gs))
         point = last + datetime.timedelta(days=med)
@@ -332,7 +323,7 @@ def unique_slot(start0):
     只有年度规律（窗口退化成单点）才算唯一；间隔趋势一律 None。
     """
     t = _dd(start0)
-    if t in set(known_clanew()):      # ★ 2026-12-18：数据库已登记（banners_oth·clanew）⇒ 确定
+    if t in set(known_clanew()):
         return t
     e = estimate(t, horizon_days=GRID * 2)
     if e['mode'] != 'annual':
@@ -357,7 +348,6 @@ def describe(start0=None, horizon_days=100):
                 % (fmt(e['history'][-1]), e['basis'], fmt(e['point'])))
     if e['mode'] == 'lag':
         fmt = lambda d: d.strftime('%Y-%m-%d')
-        # 同一组数据按「自身间隔」会算成什么，写出来做对照（用户 12-09 指出那会失真）
         gs = e['gaps']
         med = int(round(statistics.median(gs))) if gs else None
         alt = fmt(e['history'][-1] + datetime.timedelta(days=med)) if med else '—'

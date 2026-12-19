@@ -40,27 +40,16 @@ from ops_base import dd, all_banners
 
 N_GAP = 8
 PAD = 28
-# ★ SC 复刻日估法（2026-12-09 改默认 point）
-#   'point'   =本服近8间隔的**中位点估**（窗宽 128 天，与 EN/TC 同构）← 默认
-#   'interval'=本服近8间隔的 [min,max]（原口径，窗宽 ~177 天）
-#   回测（16 个已复刻单六，严格无前视：只用首发前已复刻完成的间隔）：
-#     两种估法**真值都落在窗内 16/16**；但「净过封天数」（提前+滞后−复刻池 14 天）
-#     区间法中位 **163** 天（均值 179）vs 点估 **114** 天（均值 114）；
-#     2024 后子样本 154 vs 114。⇒ 点估少封约 50 天而覆盖不丢，故改默认。
-#   回退：`RERUN_EST=interval`。
 RERUN_EST = os.environ.get('RERUN_EST', 'point')
 
 
 def _base(name):
-    # 🔴 必须剥 `自定义_`（2026-12-09 修）：overlay.json 里手工预登记的期次名带这个前缀
-    #   （`自定义_现实之上六百米·复刻`），不剥则与 DB 首发池的 key 对不上 ⇒ 复刻永不被识别
-    #   ⇒ 该活动永远停在队首，解封与封禁双向都错。
     return ((name or '').replace('自定义_', '')
             .replace('·复刻', '').replace('（复刻）', '').strip())
 
 
 RELKEY = {'sc': 'scReleaseDate', 'en': 'enReleaseDate', 'tc': 'tcReleaseDate'}
-FRESH_DAYS = 45   # 实装距首发 <=45 天 = 活动新五星（《单六寻访非首发五星》§0）
+FRESH_DAYS = 45
 
 
 def rerun_state():
@@ -208,9 +197,6 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
     pad_post = PAD if pad_post is None else pad_post
     pad = PAD if pad is None else pad
     if legacy is None:
-        # 2026-12-18：只查**已加载**的模型模块（who 链已不 import predict；不能在这里
-        #   再 import，否则整份 predict 会按 who 的 argv 重新执行顶层解析）。
-        #   predict 主进程里模块名是 __main__，故补查；who 里两者都没有 ⇒ False。
         _P = sys.modules.get('predict')
         if _P is None:
             _m = sys.modules.get('__main__')
@@ -226,7 +212,6 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
         return set(live), dict(reason='无待复刻活动', gaps=gaps, live=sorted(live))
     first, nm, x = head
     if legacy or (srv.CODE == 'sc' and RERUN_EST != 'point'):
-        # 旧口径：本服首发 + 本服近8间隔（SC 自身也走这条，SC 无跨服滞后）
         if not gaps:
             return set(live), dict(reason='无历史复刻间隔', gaps=gaps, live=sorted(live))
         lo, hi = min(gaps), max(gaps)
@@ -234,7 +219,6 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
         est_to = first + datetime.timedelta(days=hi)
         method = 'legacy(本服间隔)' if legacy else 'sc(本服间隔区间)'
     elif srv.CODE == 'sc':
-        # 点估：近 8 次间隔的中位（与 EN/TC 的「点估 + pad」一致）
         if not gaps:
             return set(live), dict(reason='无历史复刻间隔', gaps=gaps, live=sorted(live))
         mid = int(statistics.median(gaps))
@@ -242,13 +226,11 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
         lo = hi = mid
         method = 'sc(本服间隔中位)'
     else:
-        # 新口径：SC 复刻日 + 跨服滞后
         sc_re = _sc_rerun_of(nm)
         lg = _cross_lag_stats(srv.CODE)
         if lg is None:
             return set(live), dict(reason='无跨服滞后数据', gaps=gaps, live=sorted(live))
         if sc_re is None:
-            # SC 也还没复刻：用 SC 本服间隔先估出 SC 复刻日区间（直接读 SC 文件，不切服）
             sc_gaps = _sc_gaps(n)
             if not sc_gaps:
                 return set(live), dict(reason='SC无历史复刻间隔', gaps=gaps, live=sorted(live))
@@ -257,8 +239,6 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
             sc_est_hi = first + datetime.timedelta(days=hi)
         else:
             sc_est_lo = sc_est_hi = sc_re
-        # 点估用中位（回测 MAE 减半验证过的口径）；区间用近20的 min/max 只作参考，
-        # 真正拦截窗口由外层 ±PAD 给出，避免 min/max 跨度（TC 145~237）把窗口撑得过大。
         sc_mid = sc_est_lo + datetime.timedelta(days=(sc_est_hi - sc_est_lo).days // 2)
         est_from = est_to = sc_mid + datetime.timedelta(days=lg['mid'])
         lo, hi = lg['mid'], lg['mid']
@@ -266,10 +246,7 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
     d0 = est_from - datetime.timedelta(days=pad_pre)
     d1 = est_to + datetime.timedelta(days=pad_post)
     inside = d0 <= target <= d1
-    # 六星 100% 留任；五星只拦「活动新五星」（实装≤45 天，留任 70/70），
-    # 无关老五星 26/26 会被换掉，不能拦。
     names = set(x['six'] + x['fresh5']) if inside else set()
-    # 叠加「当期正开着的单六池全名单」（确定性，见 _live_roster）
     names |= set(live)
     info = dict(activity=nm, first=str(first), lo=lo, hi=hi, method=method,
                 est_from=str(est_from), est_to=str(est_to),
@@ -304,7 +281,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     target = dd(args[0]) if args else None
     if target is None:
-        sys.argv = [sys.argv[0]]   # 避免 predict 把工具参数当自己的 flag
+        sys.argv = [sys.argv[0]]
         import predict as P
         target = P.Model('double').TARGET
     state = rerun_state()

@@ -35,7 +35,6 @@ def dd(s):
 
 def L(f):
     d = json.load(open(D + f, encoding='utf-8'))
-    # 库改版后干员名按服分列（scName/enName/tcName），这里归一化为 'name'
     return srv.norm_ops(d) if f == 'operators.json' else d
 
 
@@ -81,7 +80,7 @@ def shiftout(t, pool='classic', cla_windows=(), cla_auto=True, note=None):
     if cla_auto and not cla_windows and pool == 'classic':
         try:
             u = cla_newpool.unique_slot(t)
-        except Exception:            # 数据异常时不阻塞出稿
+        except Exception:
             u = None
         if u == t:
             if note is not None:
@@ -117,53 +116,43 @@ class History:
         self.ops = L('operators.json')
         self.byname = {v['name']: v for v in self.ops.values()}
         self.cid = {v['name']: k for k, v in self.ops.items()}
-        # ⚠️ 中坚迁入日字段名两服不同：国服 classicDate（无前缀），其余 {CODE}ClassicDate
         self.cd = {v['name']: v[srv.CDK]
                    for v in self.ops.values() if v.get(srv.CDK)}
-        # ★ 实装日：首次进店 / 首次UP 都按实装顺序排队
         self.rel = {v['name']: dd(v[srv.REL])
                     for v in self.ops.values() if v.get(srv.REL)}
         self.series = sorted([v for v in b.values() if v.get('type') == pool],
                              key=lambda v: v['startDate'])
-        self._full = list(self.series)     # truncate 的基准，始终是全量
+        self._full = list(self.series)
         self.N = len(self.series)
         self.T = self.N + 1
         self.TARGET = self._shift_target(dd(self.series[-1]['endDate']))
         self.END = self.TARGET + datetime.timedelta(days=14)
-        self.cup = collections.defaultdict(list)     # 冷却计入池的 UP 日
-        # ★ 2026-10-19：与 cup 同源的「带池型」版本，供 --pool-src 用。
-        #   ⚠️ truncate() 不重建 cup/cupT（全量构造），故读取时必须带 x < TARGET 过滤。
-        self.cupT = collections.defaultdict(list)    # (UP 日, 池型)
+        self.cup = collections.defaultdict(list)
+        self.cupT = collections.defaultdict(list)
         for t in self.COOL:
             for v in b.values():
                 if v.get('type') != t: continue
                 for o in v['upOperators']:
-                    # ★ 2026-10-14：限定池纳入轮换口径，但限定干员本人无视。
-                    #   四类老池里没有 isLimited=True 的 UP，此过滤对它们无影响。
                     if o.get('isLimited'): continue
                     self.cup[o['name']].append(dd(v['startDate']))
                     self.cupT[o['name']].append((dd(v['startDate']), t))
         for n in self.cup: self.cup[n] = sorted(self.cup[n])
         for n in self.cupT: self.cupT[n] = sorted(self.cupT[n])
-        self.dup = collections.defaultdict(list)     # 本池（自身池）出场日
+        self.dup = collections.defaultdict(list)
         for v in self.series:
             for o in v['upOperators']:
                 self.dup[o['name']].append(dd(v['startDate']))
-        self.csh = collections.defaultdict(list)     # 本池进店日
+        self.csh = collections.defaultdict(list)
         for v in self.series:
             for o in v['upOperators']:
                 if o.get('isShop'): self.csh[o['name']].append(dd(v['startDate']))
         for n in self.csh: self.csh[n] = sorted(self.csh[n])
-        # ★ 跨池进店史（2026-10-19 研究用）：干员在**标准池**的进店日。
-        #   ⚠️ 与 cup 同：__init__ 全量构造、truncate() 不重建，读取必须带 x < TARGET 过滤。
         self.csh_std = collections.defaultdict(list)
         for v in b.values():
             if v.get('type') != 'double': continue
             for o in v['upOperators']:
                 if o.get('isShop'): self.csh_std[o['name']].append(dd(v['startDate']))
         for n in self.csh_std: self.csh_std[n] = sorted(self.csh_std[n])
-        # ★ 标准寻访的**出场**历史（含陪跑，不限于进店）——`--cla-cdx-up` 用。
-        #   ⚠️ 同样是 __init__ 全量构造、truncate() 不重建 → 读取必须带 x < TARGET 过滤。
         self.cup_std = collections.defaultdict(list)
         for v in b.values():
             if v.get('type') != 'double':
@@ -191,8 +180,6 @@ class History:
         self.series = full[:HI]
         self.N = HI
         self.T = HI + 1
-        # ★ 2026-10-13 修：回测期（HI < N）的目标期起始日直接取真值 full[HI].startDate；
-        #   生产环境（HI == N，预测尚不存在的下一期）走顺延。
         if HI < len(full):
             self.TARGET = dd(full[HI]['startDate'])
         else:
@@ -215,7 +202,7 @@ class History:
     def _pool0(self):
         if self.pool == 'classic':
             return set(self.cd) | set(self.cup)
-        return set(self.cup)          # double：在冷却池露过面的全部人
+        return set(self.cup)
 
     def firstup_queue(self, r=6, t=None):
         """首次 **UP** 队列：实装后从未在「标准寻访组」以 UP 身份露过面的干员，
@@ -234,15 +221,15 @@ class History:
         for n, v in self.byname.items():
             if v.get('rarity') != r or v.get('isLimited') or n not in self.rel:
                 continue
-            if self.rel[n] > t: continue                        # 未实装
-            if self.cd.get(n) and dd(self.cd[n]) <= t: continue  # 已迁出
-            if (t - self.rel[n]).days > 700: continue           # 700 天活跃窗口
+            if self.rel[n] > t: continue
+            if self.cd.get(n) and dd(self.cd[n]) <= t: continue
+            if (t - self.rel[n]).days > 700: continue
             if self.FQ_LIM_ON:
                 upped = any(x[0] < t and x[1] in STD for x in self.cupT.get(n, []))
             else:
                 upped = any(x[0] < t and x[0] != self.rel[n]
-                            for x in self.cupT.get(n, []))      # 排除实装那期
+                            for x in self.cupT.get(n, []))
             if upped:
-                continue                                        # 已首次 UP 露面过
+                continue
             out.append((self.rel[n], n))
         return sorted(out)

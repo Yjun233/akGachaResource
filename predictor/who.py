@@ -37,7 +37,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
 CODE = 'sc'
-AT = None            # 原始字符串
+AT = None
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 FIELDS = 'up,shop,cla,migrate'
 NAMES = []
@@ -75,11 +75,9 @@ WANT = set(x.strip() for x in FIELDS.split(',') if x.strip())
 
 os.environ['ARK_SERVER'] = CODE
 
-import srv            # noqa: E402
+import srv
 srv.CODE = CODE
-# ★ 2026-12-18：不再 import predict（整份模型 3500+ 行）；只用公共数据层 ops_base
-#   （dd / all_banners / _v2_ops / History('classic')）。别名 P 保留，调用点不改。
-import ops_base as P  # noqa: E402
+import ops_base as P
 
 def _parse_at(x):
     """'YYYY-MM-DD[ HH:MM[:SS]]' → 北京时间 aware datetime；只有日期时按当天 12:00 算。"""
@@ -105,8 +103,8 @@ def _d(x):
     return x.date() if isinstance(x, datetime.datetime) else x
 
 
-AT = _parse_at(AT)          # 带时区的 datetime
-ATD = AT.date()             # 日期粒度（凡「今天算不算已发生」都走这里，见 _vis）
+AT = _parse_at(AT)
+ATD = AT.date()
 
 POOL_SHORT = {
     'double': '轮换池', 'classic': '中坚池', 'clafes': '甄选',
@@ -118,12 +116,6 @@ NUMED = ('double', 'classic', 'clafes', 'joint', 'stdfes', 'mainfes')
 STD_POOLS = ('double', 'joint', 'stdfes', 'single', 'limspr', 'limcel',
              'limsum', 'five', 'mainfes')
 
-# 🔴 窗口右端补 1 期（14 天），2026-12-09 定。
-#   依据：外部预测者的远期进店点估连着三期都偏早 28~56 天，与我方 next_shop
-#   老结论「整体偏早 42~56 天（右删失）」同向 ⇒ 这是远期队列的系统性偏差。
-#   回测（tmp_eval/who_window_backtest.py）：重复进店窗口在 lead=180 天时
-#   S−p50 中位 +28 天；右端 +14 天后命中率各档只升不降（五星首进/中坚首进/重复进店
-#   三组都是 pad14 ≥ pad0）。只补右端、不动左端：不把「最早可能」说早，也不改数值模型。
 WIN_PAD = 14
 
 
@@ -159,7 +151,6 @@ def _plus(at, d):
     return at + datetime.timedelta(days=int(d))
 
 
-# ---------------------------------------------------------------- 数据层
 _BAN = None
 _LEN = None
 _RECS = None
@@ -220,7 +211,7 @@ def _records():
         d = _dd(v['startDate'])
         for o in v.get('upOperators') or []:
             n = _nm(o)
-            if _debut(n, d):          # 实装那次不算露面（单六首发/落地首出）
+            if _debut(n, d):
                 continue
             rec[n].append((d, t, bool(o.get('isShop'))))
     for n in rec:
@@ -269,7 +260,6 @@ def _last(n, shop, at):
     return max(rs) if rs else None
 
 
-# ---------------------------------------------------------------- 条件分布
 _GAP = {}
 
 
@@ -340,7 +330,6 @@ def _window(fam, r, is_shop, c, at):
     return _rest_window(_gaps(fam, r, is_shop, at), c)
 
 
-# ---------------------------------------------------------------- 首进节律
 _RHYTHM = {}
 
 
@@ -399,38 +388,89 @@ def _shop_head(at, r=6):
     return out
 
 
-def _txt_first_rhythm(n, at, c):
-    """六星「从未进店」的时间：池级首进节律（d）× 队首等待天数（c）。
+def _first_rhythm_span(at, pos, c):
+    """六星「从未进店」按首进节律的预计窗口 (lo, hi) —— `_txt_first_rhythm` 与 `_txt_up` 共用。
 
-    三服 d=2 起就该开（79~88%）；d=1 时还要看队首等了多久——队首 <700 天只有 4~17%，
-    ≥700 天升到 44~63%。两个阈值叠起来才准。
+    · 队首（pos=1）：见方案 §6.0.3c（nd=距上次首进的期数+1；nd≥2 或 已等 c≥700 天 ⇒ 两期内）；
+      否则 2~3 期。
+    · 第 k 位（k≥2）：**2026-12-19 升级**——旧式 3k−1 ~ 3k+3 来自早年样本，偏晚。
+      2024+ 三服实测（距首次进店期数 p25~p90）：k=2 3~6、k=3 5~9、k=4 7~12、k=5 10~15、
+      k=6 12~18、k=8 17~24 ⇒ 约 3k−3 ~ 3k 期；k>8 按同一斜率外推。
+      （按 d 分层后 pos≥2 的分布几乎不变：前位何时走不影响队列中段的等待形状。）
+    """
+    d, last_first, tab = _first_rhythm(at)
+    nd = (d + 1) if d is not None else 0
+    if pos == 1:
+        if nd >= 2 or (c is not None and c >= 700):
+            return _periods_dates(at, 1, 2)
+        return _periods_dates(at, 2, 3)
+    return _periods_dates(at, max(1, 3 * pos - 3), 3 * pos)
+
+
+def _txt_first_rhythm(n, at, c):
+    """六星「从未进店」的时间：池级首进节律（d）× 等待天数 / 队列位次。
+
+    三服 d=2 起就该开（79~88%）；d=1 时还要看等待多久——<700 天只有 4~17%，
+    ≥700 天升到 44~63%。第 k 位按 3k−3 ~ 3k 期（2024+ 分位），时间一律给月份范围。
+
+    2026-12-19（用户定）：时间一律换成**月份范围**（`_periods_span`），不写期数。
     """
     q = [x[1] for x in _shop_head(at, 6)]
     if n not in q:
         return None
     pos = q.index(n) + 1
-    d, _, tab = _first_rhythm(at)
-    nd = (d + 1) if d is not None else 0          # 下一期的「已连空期数」
+    d, last_first, tab = _first_rhythm(at)
+    nd = (d + 1) if d is not None else 0
     hi = max(tab) if tab else 6
+    s0, s1 = _first_rhythm_span(at, pos, c)
+    sp = _mspan(s0, s1)
     if pos == 1:
         if nd >= 3:
             return ('首进队首；进店位已连空 %d 期，历史上最多只空到 %d 期，'
-                    '这一两期内会进店' % (nd, hi))
+                    '预计在 %s会进店' % (nd, hi, sp))
         if nd == 2:
-            return ('首进队首；进店位已连空 2 期，历史上这时十有八九会开'
-                    '（最长空 %d 期），最近 2 期内会进店' % hi)
+            return ('首进队首；进店位已连空 2 期，历史上这时极大概率会开'
+                    '（最长空 %d 期），预计在 %s会进店' % (hi, sp))
         if c >= 700:
-            return ('首进队首；进店位刚空 %d 期，但你已等 %d 天——历史上这个等待长度下'
-                    '四到六成会在两期内开，最近 2 期内机会不小' % (nd, c))
+            sep = '一' if nd == 1 else str(nd)
+            lf = ('%s开启' % last_first.isoformat()) if last_first else '—'
+            return ('首进队首；上个首进（%s）刚隔%s期；按历史规律，四到六成会在两期内进店，'
+                    '预计在 %s，机会不小' % (lf, sep, sp))
         return ('首进队首；进店位刚开过首进（连着开很少见），且你才等 %d 天，'
-                '还要 2~3 期' % c)
-    # 实测（SC 2021 起，首次进入前 k 名 → 进店）：中位 = 3k−1，最长 = 3k+3；样本只到 k=8
+                '预计在 %s' % (c, sp))
     if pos > 8:
-        return ('首进队列第 %d / %d 位；前面 %d 人还没进过店，按历史节奏要一年以上才轮到'
-                % (pos, len(q), pos - 1))
-    mid, mx = 3 * pos - 1, 3 * pos + 3
-    return ('首进队列第 %d / %d 位；前面 %d 人还没进过店，历史上排到这一位后'
-            '中位 %d 期、最长 %d 期轮到' % (pos, len(q), pos - 1, mid, mx))
+        return ('首进队列第 %d / %d 位；前面 %d 人还没进过店，按历史节奏外推，'
+                '预计在 %s轮到' % (pos, len(q), pos - 1, sp))
+    return ('首进队列第 %d / %d 位；前面 %d 人还没进过店，按历史节奏预计在 %s轮到'
+            % (pos, len(q), pos - 1, sp))
+
+
+def _next_period_start(at):
+    """标准轮换池「下一期」开启日：取库里最后的 double 池开始日，每 14 天往后推到 at 之后。"""
+    at = _d(at)
+    ds = [_dd(v['startDate']) for v in _banners().values()
+          if isinstance(v, dict) and v.get('type') == 'double' and v.get('startDate')]
+    if not ds:
+        return at + datetime.timedelta(days=7)
+    d = max(ds)
+    while d <= at:
+        d += datetime.timedelta(days=14)
+    return d
+
+
+def _periods_dates(at, lo=1, hi=None):
+    """从下一期起的第 lo~hi 期 → (起始日, 结束日)。"""
+    hi = lo if hi is None else hi
+    d0 = _next_period_start(at)
+    a = d0 + datetime.timedelta(days=14 * max(0, lo - 1))
+    b = d0 + datetime.timedelta(days=14 * hi - 1)
+    return a, b
+
+
+def _periods_span(at, lo=1, hi=None):
+    """从下一期起的第 lo~hi 期 → 月份范围（lo=1 就是下一期；不写期数，见 7.1）。"""
+    a, b = _periods_dates(at, lo, hi)
+    return _mspan(a, b)
 
 
 def _first_gaps(fam, r, mode, at):
@@ -497,7 +537,6 @@ def _win_txt(win, at):
     return _when(win, at)
 
 
-# ---------------------------------------------------------------- 复刻 / 迁入 / 甄选
 _RSTATE = None
 
 
@@ -535,15 +574,86 @@ def _rerun(n, at):
     return ('head', a + datetime.timedelta(days=(b - a).days // 2), 1)
 
 
+_MIG_HIST = None
+
+
+def _mig_hist():
+    """该服历次中坚迁入批次：[(date, {rarity: 人数})] 升序。
+
+    三服日期不同（国服 3 月下旬~4 月上旬；国际服近三次 2024-11-22 / 2025-12-05 /
+    2026-10-09；繁中服 2025-11-18 / 2026-10-20）——不能统一硬编码成 3 月 26 日。
+    """
+    global _MIG_HIST
+    if _MIG_HIST is None:
+        b = collections.defaultdict(collections.Counter)
+        for v in P._v2_ops().values():
+            cd = v.get(srv.CDK)
+            if cd and v.get('rarity') in (5, 6):
+                b[str(cd)[:10]][v['rarity']] += 1
+        _MIG_HIST = sorted((_dd(d), cnt) for d, cnt in b.items())
+    return _MIG_HIST
+
+
+def _mig_cut(r):
+    """下一批该星级的预计容量：本服近两批里该星级人数的最大值（至少 1）。"""
+    rows = _mig_hist()
+    if not rows:
+        return 7
+    vals = [cnt.get(r, 0) for _, cnt in rows[-2:]]
+    return max(vals) if vals and max(vals) > 0 else 7
+
+
+def _mig_next_date(at, step=1):
+    """第 step 批（1=下一批）迁入的预估日。
+
+    · 库里已有、晚于 at 的批次日先用（回溯查询不穿越）；
+    · 走完以后按本服最近一次批次日的「下一年同月同日」顺延（年度节奏，各服月份不同）。
+    """
+    rows = _mig_hist()
+    if not rows:
+        return None
+    at = _d(at)
+    dates = sorted(d for d, _ in rows)
+    last = dates[-1]
+    fut = [d for d in dates if d > at]
+    if len(fut) >= step:
+        return fut[step - 1]
+    extra = step - len(fut) if fut else step
+    base_year = fut[-1].year if fut else last.year
+    y = base_year + extra
+    try:
+        return last.replace(year=y)
+    except ValueError:
+        return datetime.date(y, last.month, 28)
+
+
+def _mig_qkey(w):
+    """排队用的实装日：本服实装日在用；没有则用「国服实装日 + 跨服滞后中位」估计（排到队尾）。"""
+    rd = w.get(srv.REL)
+    if rd:
+        return str(rd)[:10]
+    sc = w.get('scReleaseDate')
+    if not sc:
+        return '9999-99-99'
+    d = _dd(sc)
+    st = _rel_lag()
+    if st:
+        d = d + datetime.timedelta(days=st[1])
+    return d.isoformat()
+
+
 def _migrate(n):
-    """(位次, 队列长度)，仅未迁入的非限定干员。"""
-    ops = P._v2_ops()
-    q = sorted((str(v[srv.REL])[:10], v['scName']) for v in ops.values()
-               if v.get(srv.REL) and not v.get(srv.CDK) and not v.get('isLimited')
-               and v.get('scName'))
+    """(位次, 同星级队列长度)，仅未迁入的非限定干员；五六星各自排队（12-19 用户定）。"""
+    v = P._v2_ops().get(n) or {}
+    r = v.get('rarity')
+    if v.get(srv.CDK) or v.get('isLimited'):
+        return None, 0
+    q = sorted((_mig_qkey(w), w['scName']) for w in P._v2_ops().values()
+               if not w.get(srv.CDK) and not w.get('isLimited')
+               and w.get('rarity') == r and w.get('scName'))
     names = [x[1] for x in q]
     if n not in names:
-        return None, len(names)
+        return None, 0
     return names.index(n) + 1, len(names)
 
 
@@ -595,7 +705,6 @@ class Cla(object):
         return r, miss, out
 
 
-# ---------------------------------------------------------------- 文案
 def _future_hit(n, at, shop=None):
     """at 之后、库里已有但**还没开**的卡池（＝已官宣未开启）里有没有该员。
 
@@ -776,29 +885,31 @@ def _mig_note(n, at, kind, wend=None):
     rk, tot = _migrate(n)
     if not rk:
         return ''
-    if rk <= 15:
-        md = datetime.date(_next_batch_year(at), 3, 26)
-        if wend and wend < md:
+    r = (P._v2_ops().get(n) or {}).get('rarity')
+    cut = _mig_cut(r)
+    if rk <= cut:
+        md = _mig_next_date(at, 1)
+        if md and wend and wend < md:
             return ''
-        return '（%d 年 3 月下旬会迁入中坚，此后明显变慢）' % md.year
-    if rk <= 30:
-        y2 = _next_batch_year(at) + 1
-        md = datetime.date(y2, 4, 1)
-        if wend and wend < md:
+        if md:
+            return '（%d 年 %d 月会迁入中坚，此后明显变慢）' % (md.year, md.month)
+    if rk <= 2 * cut:
+        md = _mig_next_date(at, 2)
+        if md and wend and wend < md:
             return ''
-        return '（约 %d 年春可能迁入中坚，此后变慢）' % y2
+        if md:
+            return '（约 %d 年 %d 月迁入中坚，此后明显变慢）' % (md.year, md.month)
     return ''
 
 
 def _txt_up(n, r, at, kind, cla):
     """下次 UP 的文案。"""
-    atd = _vis(at)          # 🔴 04:00 前当天的池还没开，一律按昨天看
+    atd = _vis(at)
     fh = _future_hit(n, at)
     if fh:
         return '已官宣在 %s UP' % _fmt_rec(fh[0], fh[1])
     ny = _not_yet(n, atd)
     if ny:
-        # 未实装：只说实装时间范围（不写「实装当期即首次 UP」——用户 2026-12-19 定）
         return ny
 
     last = _last(n, False, at)
@@ -810,16 +921,14 @@ def _txt_up(n, r, at, kind, cla):
     when = _when(win, atd)
     mig = _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
 
-    # 单六复刻是确定事件，先于常规 UP 判断
     rk, rd, rrank = _rerun(n, at)
     if rk == 'head' and rd:
-        # ⚠️ rd 是 date，at 是 aware datetime ⇒ 统一按日粒度（atd）比较，否则 TypeError
         r0 = max(rd - datetime.timedelta(days=28), atd)
         r1 = max(rd + datetime.timedelta(days=28), atd)
         if win:
             u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
             if u1 <= r0:
-                pass                                   # 常规 UP 更早，保持原结论
+                pass
             elif u0 >= r0:
                 return '等 %s的单六复刻（比常规 UP 更早）' % _mspan(r0, r1)
             else:
@@ -832,13 +941,11 @@ def _txt_up(n, r, at, kind, cla):
         tail = '（单六复刻排在队列第 %d 位，短期不会）' % rrank
 
     if not last:
-        # 从未 UP：不能用「间隔」，要用「实装(迁入)→首次 UP」的分布
         fg = _first_gaps(fam, r, 'up', atd) if c is not None else []
         fwin, fns = _rest_window(fg, c) if fg else (None, 0)
         fwhen = _when(fwin, atd)
         hint = ''
         if fwin is None and fg and c is not None:
-            # 尾段：样本虽少，但都挤在短窗口里 ⇒ 给上界，别退回「无可靠时间」
             tn, _, tmx = _tail_hint(fg, c)
             if tn and tmx is not None:
                 k = max(1, -(-tmx // 7))
@@ -873,9 +980,28 @@ def _txt_up(n, r, at, kind, cla):
                 if _beyond(_gaps(fam, r, False, atd), c) else '历史样本不足，暂不给时间')
         return lead + body + tail + mig
 
-    # ★ 进店也是一次露面（12-08 用户指出）：若进店可能更早，下次露面就是那次进店。
-    #   不这样合拢，就会同时说「近几个月进店」和「普通 UP 等到明年年中」——同一条
-    #   事件轴被拆成两条互不相干的序列，读者只会看到自相矛盾。
+    ls = _last(n, True, at)
+    if not ls and r == 6 and fam == 'std':
+        q6 = [x[1] for x in _shop_head(atd, 6)]
+        if n in q6:
+            _pos = q6.index(n) + 1
+            _relv = (P._v2_ops().get(n) or {}).get(srv.REL)
+            _c0 = (atd - _dd(_relv)).days if _relv else None
+            _s0, _s1 = _first_rhythm_span(atd, _pos, _c0)
+            _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
+            _stxt, _utxt = _mspan(_s0, _s1), _mspan(_u0, _u1)
+            if _pos <= 3:
+                body = '下次露面大概率是首次进店（%s）' % _stxt
+            elif _pos <= 5:
+                if _utxt == _stxt:
+                    body = '%s会有一次露面，是先有一次普通 UP、还是直接首次进店不好说' % _utxt
+                else:
+                    body = '要么在 %s有一次普通 UP，要么等到 %s首次进店' % (_utxt, _stxt)
+            else:
+                body = '首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s' % (
+                    _utxt, _stxt)
+            return lead + body + tail + mig
+
     ls = _last(n, True, at)
     if ls:
         sw, _ns = _window(fam, r, True, (atd - ls[0]).days, atd)
@@ -883,45 +1009,29 @@ def _txt_up(n, r, at, kind, cla):
             s0, s1 = _plus(atd, sw[0]), _plus(atd, sw[2])
             u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
             stxt, utxt = _win_txt(sw, atd), _win_txt(win, atd)
-            # 中坚：与 next_shop 同口径（直接进店、落月），否则同一件事两行说法不一致
             shop_word = '直接进店' if kind == 'cla' else '进店'
             if kind == 'cla' and stxt in ('近几期内', '近几个月内'):
                 stxt = _mspan(_plus(atd, sw[0]), _plus(atd, sw[2] + WIN_PAD))
-            # 两边都落在「近几期」时差别没意义，别硬拆成二选一
-            # ★ 判据是「进店到期度」，不是窗口交叠（12-08 实测后改）：
-            #   c_shop 在进店间隔分布里的百分位 ≥40% ⇒ 下一次露面 84~88% 就是进店；
-            #   <40% ⇒ 只有 30%，说明进店窗口的起点早只是 p25 尾巴，多半还是先陪跑。
-            #   窗口起点早晚几乎无区分度（交叠 46/46 例），不能拿它当判据。
             gg = _gaps(fam, r, True, atd)
             cs = (atd - ls[0]).days
             cpct = 100.0 * sum(1 for x in gg if x <= cs) / len(gg) if gg else 0.0
-            # 露面等待（进店也算一次露面 ⇒ 进店会把它清零）：cu ≤ cs 恒成立，
-            # 但两个分布的尺度不同，所以「cu 的百分位」可以高于「cs 的百分位」。
             gu = _gaps(fam, r, False, atd)
             cu = c if c is not None else 0
             upct = 100.0 * sum(1 for x in gu if x <= cu) / len(gu) if gu else 0.0
-            # 进店窗口整段晚于 UP 窗口 ⇒ 必然先 UP，不必合拢
+            if s1 < u0:
+                body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
+                return lead + body + tail + mig
             if s0 <= u1 and not (when == '近几期内' and stxt == '近几期内'):
                 if cpct >= 40:
-                    # 进店到期 ⇒ 它就是「下次露面」。不再报普通 UP 的月份（12-08 用户定）：
-                    # 问的是下一次露面，把远期那个 UP 位摆出来只会让人以为有两件事。
                     body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
                     return lead + body + tail + mig
                 if u0 < s1 and upct >= 70:
-                    # 进店还没到期，但「很久没露面」已经攒到露面分布的 70 百分位——
-                    # 这时两条队列都在催（12-08 用户指出：久久不露面，进店等待同样在累积，
-                    # 而进店一次会同时清零两条），实测下一露面是进店 48%，才是真正两可。
-                    # 两个都给范围（用户认定这种句式合理：「要么 X 范围 UP，要么 Y 范围进店」）。
-                    # 两边都是同一个相对短语时，并列读起来像什么都没说，改一句合并。
                     if utxt == stxt:
                         body = '%s会有一次露面，是普通 UP 还是进店不好说' % utxt
                     else:
                         body = '要么先有一次普通 UP（%s），要么等%s（%s）' % (utxt, shop_word, stxt)
                     return lead + body + tail + mig
                 if u0 < s1:
-                    # 两窗交叠，但进店与露面都还没到期（进店约三成）⇒ 主打普通 UP。
-                    # 加「大概率」是为了跟下一行「进店窗口更早」并存：那是 p25 尾巴，
-                    # 不写清楚读者会读成「进店先发生、UP 更晚」。
                     if utxt in ('近几期内', '近几个月内'):
                         body = '下次露面大概率是普通 UP（%s）' % utxt
                     else:
@@ -939,7 +1049,7 @@ def _txt_up(n, r, at, kind, cla):
 
 def _txt_shop(n, r, at, kind):
     """下次进店（该员所在池的进店位）的文案。"""
-    atd = _vis(at)          # 🔴 同上：04:00 前当天不算已开池
+    atd = _vis(at)
     fh = _future_hit(n, at, shop=True)
     if fh:
         return '已官宣在 %s 进店' % _fmt_rec(fh[0], fh[1])
@@ -956,13 +1066,8 @@ def _txt_shop(n, r, at, kind):
         if not base:
             return '暂无可靠时间'
         c = (atd - _dd(base)).days
-        # 从未进店不能用「进店间隔」，用「实装(迁入)→首次进店」的分布
         win, ns = _rest_window(_first_gaps(fam, r, 'shop', atd), c)
     when = _when(win, atd)
-    # 🔴 中坚两条路（12-09）：中坚窗口一律落到月份——他们 1 年期点估误差只有 ±1 月，
-    #   我方说「近几个月内」反而少给一档信息（回测：中坚首进窗口命中 10/12、9/15）。
-    #   ⚠️「直接进店」只用于**下次UP**的合拢句（那儿要和甄选区分）；本字段问的就是进店，
-    #   不必再说「直接」（12-09 用户定）。
     if kind == 'cla' and win and when in ('近几期内', '近几个月内'):
         when = _mspan(_plus(atd, win[0]), _plus(atd, win[2] + WIN_PAD))
     mig = _mig_note(n, atd, kind, _plus(atd, win[2]) if win else None)
@@ -975,16 +1080,14 @@ def _txt_shop(n, r, at, kind):
         lead = '从未进过店；'
         never = True
     if never and c is not None:
-        # 六星进店位有很强的「首进节律」，比按天数更贴机制（见 _first_rhythm）
         if r == 6 and fam == 'std':
             txt = _txt_first_rhythm(n, atd, c)
             if txt:
                 return txt + mig
-        # 首进尾段：已等到历史最晚档时，「剩余上界」比剩余样本数更可信
         fg = _first_gaps(fam, r, 'shop', atd)
         tn, _, tmx = _tail_hint(fg, c)
         if tmx is not None and (win is None or tmx <= 42):
-            k = max(1, -(-tmx // 7))          # 剩余上界换成期数（一期 7 天）
+            k = max(1, -(-tmx // 7))
             return lead + ('最近 %d 期内会进店（历史上等满 %d 天还没进店的 %d 人，'
                            '最晚又等了 %d 天）' % (k, c, tn, tmx)) + mig
         if win is None:
@@ -1030,7 +1133,7 @@ def _txt_cla(n, cla, at):
     per = _cla_dates(at, 3)
     if not per:
         return ''
-    hit, still = [], 1.0                  # 连乘成「就落在第 i 期」的无条件概率
+    hit, still = [], 1.0
     for i, (pv, cnt) in enumerate(ahead):
         if i >= len(per):
             break
@@ -1038,13 +1141,12 @@ def _txt_cla(n, cla, at):
         hit.append((still * q, per[i]))
         still *= (1 - q)
     if not any(x[0] > 0 for x in hit):
-        return '缺席已超历史范围，暂无可靠时间'
+        return '缺席时长过久，暂无历史规律参考，接下来哪期都有可能。'
     ym = lambda d: '%d 年 %d 月' % (d.year, d.month)
-    first = hit[0]                                   # 最近一期
+    first = hit[0]
     order = sorted(hit, key=lambda x: -x[0])
     best = order[0]
     second = order[1] if len(order) > 1 else None
-    # 模式落在后面几期：先说"更可能在后面"，再提"也可能早到"
     if best[1] != first[1] and best[0] >= 0.3:
         s0 = '更可能在 %s的那期' % ym(best[1])
         if first[0] >= 0.18:
@@ -1063,33 +1165,29 @@ def _txt_cla(n, cla, at):
     return s0
 
 
-def _next_batch_year(at):
-    """下一个「迁入批次年」🔴
-
-    批次时点固定为每年 **3 月 26 日**（移出标准池日，历史 4/4 验证）。
-    不能用 `at.year + 1`：站在 2027-01-01 看，下一个批次是 2027-03（同年），
-    `+1` 会算成 2028，比实际晚一年。
-    """
-    at = _d(at)
-    return at.year if at < datetime.date(at.year, 3, 26) else at.year + 1
-
-
 def _txt_migrate(n, at, kind):
-    """迁入中坚。"""
+    """迁入中坚：五六星各算各的队列（12-19 用户指出原来混合计数）；各服用本服批次月。"""
     if kind == 'cla':
         return ''
     rk, tot = _migrate(n)
     if not rk:
         return ''
-    if rk <= 15:
-        return '未迁入队列第 %d / %d 位，下一批（%d 年 3 月下旬）大概率迁入，之后 UP 会明显变慢' % (
-            rk, tot, _next_batch_year(at))
-    if rk <= 30:
-        return '未迁入队列第 %d / %d 位，约两年内可能迁入' % (rk, tot)
-    return '未迁入队列第 %d / %d 位，短期不会迁入' % (rk, tot)
+    r = (P._v2_ops().get(n) or {}).get('rarity')
+    cut = _mig_cut(r)
+    pres = '未迁入队列第 %d / %d 位' % (rk, tot)
+    d1, d2, d3 = _mig_next_date(at, 1), _mig_next_date(at, 2), _mig_next_date(at, 3)
+    if rk <= cut and d1:
+        return '%s，下一批（%d 年 %d 月）大概率迁入，之后 UP 会明显变慢' % (
+            pres, d1.year, d1.month)
+    if rk <= 2 * cut and d2:
+        return '%s，约 %d 年 %d 月（再下一批）可能迁入，之后 UP 会明显变慢' % (
+            pres, d2.year, d2.month)
+    if rk <= 3 * cut and d3:
+        return '%s，约 %d 年 %d 月前后迁入（按每批约 %d 位外推）' % (
+            pres, d3.year, d3.month, cut)
+    return '%s，短期不会迁入' % pres
 
 
-# ---------------------------------------------------------------- 主流程
 def main():
     cla = Cla(ATD)
     ops = P._v2_ops()
@@ -1110,8 +1208,6 @@ def main():
         in_cla = n in cla.m.cd and _dd(cla.m.cd[n]) < ATD
         kind = 'cla' if in_cla else ('lim' if lim else 'std')
 
-        # 🔴 传 AT（datetime）而非 ATD：04:00 前当天那条池还没开，
-        #    不能算进【上次UP/上次进店】——G28 就是靠这条区分「已官宣」与「已发生」。
         lu = _last(n, False, AT)
         ls = _last(n, True, AT)
         rec = dict(
@@ -1125,8 +1221,6 @@ def main():
         )
         if lim:
             _ny = _not_yet(n, ATD)
-            # 未实装限定：只报照抄同批常驻的实装月份（用户 12-19 定：不再拼「不给时点」）；
-            # 已实装限定：仍只有这一句（限定池排期不可测）。
             rec['next_up'] = _ny if _ny else '限定干员，只在限定池出现，不给时点'
             rec['next_shop'] = ''
             rec['next_cla'] = ''
