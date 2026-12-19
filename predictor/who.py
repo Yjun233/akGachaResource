@@ -289,6 +289,17 @@ def _cla_last(n, shop, at):
     return max(rs) if rs else None
 
 
+def _is_cla_now(n, atd):
+    """该员此刻是否已是中坚干员（有迁入日且 ≤ atd）。
+
+    区分两件事：① 中坚干员（迁入后）的预测历史只取 classic（`_cla_last`）；
+    ② 标准干员在 future 窗口里按「中坚节奏」套模型（`_txt_up_core(kind='cla')` 由 `_txt_up` 调用）——
+    这种还没迁入（CDK 为空），历史要用 `_last()` 全池记录（2026-12-20 仇白变「暂无可靠时间」即误用①）。
+    """
+    cd = (P._v2_ops().get(n) or {}).get(srv.CDK)
+    return bool(cd) and _dd(cd) <= atd
+
+
 _GAP = {}
 
 
@@ -1205,7 +1216,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
     if ny:
         return ny
 
-    last = _cla_last(n, False, at) if kind == 'cla' else _last(n, False, at)
+    last = _cla_last(n, False, at) if kind == 'cla' and _is_cla_now(n, atd) else _last(n, False, at)
     v = P._v2_ops().get(n, {})
     base = v.get(srv.CDK) if kind == 'cla' else v.get(srv.REL)
     c = (atd - last[0]).days if last else ((atd - _dd(base)).days if base else None)
@@ -1250,12 +1261,12 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
         except Exception:
             q = []
         pos = (q.index(n) + 1) if n in q else None
-        _noup = '迁入中坚后尚未 UP' if fam == 'cla' else '尚未首次 UP'
+        _noup = '迁入中坚后尚未 UP' if (fam == 'cla' and _is_cla_now(n, atd)) else '尚未首次 UP'
         if pos:
             return '%s，队列第 %d / %d 位；%s%s' % (
                 _noup, pos, len(q), ('预计 %s' % fwhen) if fwhen else (hint or '无可靠时间'), mig)
         if fwhen:
-            if fam == 'cla':
+            if fam == 'cla' and _is_cla_now(n, atd):
                 return '迁入中坚后尚未 UP，%s大概率会有一次%s' % (fwhen, mig)
             return '过实装首出后尚未再 UP，%s大概率会有一次%s' % (fwhen, mig)
         return _noup + '，' + (hint or '暂无可靠时间') + mig
@@ -1277,7 +1288,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
                 if _beyond(_gu2, c) else '历史样本不足，暂不给时间')
         return lead + body + tail + mig
 
-    ls = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
+    ls = _cla_last(n, True, at) if fam == 'cla' and _is_cla_now(n, atd) else _last(n, True, at)
     if not ls and r in (6, 5) and fam == 'std':
         qq = [x[1] for x in _shop_head(atd, r)]
         if n in qq:
@@ -1309,13 +1320,13 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
                             _utxt, _stxt)
                 return lead + body + tail + mig
 
-    ls = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
+    ls = _cla_last(n, True, at) if fam == 'cla' and _is_cla_now(n, atd) else _last(n, True, at)
     sw = None
     _c_shop = None
     if ls:
         _c_shop = (atd - ls[0]).days
         sw, _ns = _window(fam, r, True, _c_shop, atd)
-    elif fam == 'cla':
+    elif fam == 'cla' and _is_cla_now(n, atd):
         _cd = (P._v2_ops().get(n) or {}).get(srv.CDK)
         if _cd:
             _c_shop = (atd - _dd(_cd)).days
@@ -1414,7 +1425,7 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
     if fh:
         return '已官宣在 %s 进店' % _fmt_rec(fh[0], fh[1])
     fam = 'cla' if kind == 'cla' else 'std'
-    last = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
+    last = _cla_last(n, True, at) if fam == 'cla' and _is_cla_now(n, atd) else _last(n, True, at)
     cur = _pool_span(n, at, shop=True, active=True)
     lastp = _pool_span(n, at, shop=True)
     if last:
@@ -1435,7 +1446,7 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
     elif lastp and 0 <= (atd - lastp[1]).days <= 21:
         lead = '刚刚进过店（%s 收池）；' % lastp[1].isoformat()
     elif not last:
-        lead = '迁入中坚后尚未进过店；' if fam == 'cla' else '从未进过店；'
+        lead = '迁入中坚后尚未进过店；' if (fam == 'cla' and _is_cla_now(n, atd)) else '从未进过店；'
         never = True
     if never and c is not None:
         if r == 6 and fam == 'std':
