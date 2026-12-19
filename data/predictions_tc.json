@@ -3,10 +3,10 @@
     "asOf": "2026-12-19",
     "server": "tc",
     "dataGeneratedAt": "2026-12-11",
-    "dataCommit": "db6ee4b9b887e3c319247a9dd348070e1432e155",
+    "dataCommit": "b02275d942dedffb88c7883d8a3180d191b639df",
     "dataDirty": false,
-    "modelVersion": "2026.12.18-3",
-    "modelHash": "dfb9874998e3a8bcee93233c6cfb6c378580a160ed692732cc79ac396b54cf40",
+    "modelVersion": "2026.12.19",
+    "modelHash": "b32e654965e7c9eb9892fca29c65bdaae47436159cd7b4c8203e61fa0daefd46",
     "operatorCount": 237
   },
   "items": {
@@ -96,7 +96,7 @@
       "op_type": "限定干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "限定干员，只在限定池出现，不给时点",
+      "next_up": "尚未实装（预计 2027 年 2 月实装）",
       "next_shop": "",
       "next_cla": "",
       "migrate": ""
@@ -200,7 +200,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 7 月实装与外服实装节奏推算，预计 2027 年 1~2 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -239,7 +239,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 10 月实装与外服实装节奏推算，预计 2027 年 4~5 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -252,7 +252,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 11 月实装与外服实装节奏推算，预计 2027 年 5 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -525,7 +525,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 8 月实装与外服实装节奏推算，预计 2027 年 2 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -590,7 +590,7 @@
       "op_type": "限定干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "限定干员，只在限定池出现，不给时点",
+      "next_up": "尚未实装（预计 2027 年 5 月实装）",
       "next_shop": "",
       "next_cla": "",
       "migrate": ""
@@ -720,7 +720,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 11 月实装与外服实装节奏推算，预计 2027 年 5 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -1045,7 +1045,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 10 月实装与外服实装节奏推算，预计 2027 年 4~5 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -1916,7 +1916,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 8 月实装与外服实装节奏推算，预计 2027 年 2 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -2215,7 +2215,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 12 月实装与外服实装节奏推算，预计 2027 年 6~7 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -2371,7 +2371,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 12 月实装与外服实装节奏推算，预计 2027 年 6~7 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""
@@ -2566,7 +2566,7 @@
       "op_type": "标准干员",
       "last_up": "无记录",
       "last_shop": "无记录",
-      "next_up": "尚未首次 UP，暂无可靠时间",
+      "next_up": "尚未实装；按国服 2026 年 7 月实装与外服实装节奏推算，预计 2027 年 1~2 月实装",
       "next_shop": "暂无可靠时间",
       "next_cla": "",
       "migrate": ""

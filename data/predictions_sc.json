@@ -3,10 +3,10 @@
     "asOf": "2026-12-19",
     "server": "sc",
     "dataGeneratedAt": "2026-12-18",
-    "dataCommit": "db6ee4b9b887e3c319247a9dd348070e1432e155",
+    "dataCommit": "b02275d942dedffb88c7883d8a3180d191b639df",
     "dataDirty": false,
-    "modelVersion": "2026.12.18-3",
-    "modelHash": "dfb9874998e3a8bcee93233c6cfb6c378580a160ed692732cc79ac396b54cf40",
+    "modelVersion": "2026.12.19",
+    "modelHash": "b32e654965e7c9eb9892fca29c65bdaae47436159cd7b4c8203e61fa0daefd46",
     "operatorCount": 237
   },
   "items": {
