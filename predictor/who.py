@@ -152,6 +152,21 @@ def _plus(at, d):
     return at + datetime.timedelta(days=int(d))
 
 
+def _tail_range_txt(atd, tmx):
+    """尾段上界 tmx 天 → 「在 X 内/在 X」里的月份说法：区间从本月起到 atd+tmx 所在月。
+
+    · 左侧就是本月（a 与 atd 同年同月）⇒ 「近 N 个月内」（N＝含本月在内的月数，同 `_when`）
+    · 否则月份区间 `_mspan(a, b)`（2026-12-20 用户：别写「最近 3 期内（历史…）」这种，
+      写「根据历史规律，预计会在 X 进店」；左侧本月就写「近 N 个月」）
+    """
+    a = atd
+    b = _plus(atd, max(0, tmx))
+    if a.year == atd.year and a.month == atd.month:
+        n = (b.year - a.year) * 12 + (b.month - a.month) + 1
+        return '近 %d 个月内' % n
+    return _mspan(a, b)
+
+
 _BAN = None
 _LEN = None
 _RECS = None
@@ -258,6 +273,19 @@ def _last(n, shop, at):
     🔴 at 是 datetime 时走 _vis（04:00 前当天不算已开池），传 date 则原样用。
     """
     rs = [x for x in _records().get(n, []) if x[0] <= at and (x[2] if shop else True)]
+    return max(rs) if rs else None
+
+
+def _cla_last(n, shop, at):
+    """中坚口径的「上一条记录」：**只看 classic 池（迁入后才算）**。
+
+    ⚠️ 2026-12-20 用户（极光）：`_last()` 不分池，把迁入前的轮换池进店/UP 也算了进来，
+    导致中坚的 c_shop / c_up 从迁入前起算（极光 cs=954 ← 2024-05-09 轮换池#132），与只由 classic 建的
+    `_gaps('cla', …)` 分布对不上。中坚的预测历史一律只用 classic；【上次UP/上次进店】展示仍用 `_last()`。
+    """
+    at = _vis(at)
+    rs = [x for x in _records().get(n, []) if x[1] == 'classic' and x[0] <= at
+          and (x[2] if shop else True)]
     return max(rs) if rs else None
 
 
@@ -437,9 +465,14 @@ def _cla_nord(n, atd):
     """
     recs = [x for x in _records().get(n, []) if x[1] == 'classic' and x[0] < atd]
     shops = [x[0] for x in recs if x[2]]
-    if not shops:
-        return None
-    return sum(1 for x in recs if not x[2] and x[0] > shops[-1])
+    if shops:
+        base = shops[-1]
+    else:
+        cd = (P._v2_ops().get(n) or {}).get(srv.CDK)
+        if not cd:
+            return None
+        base = _dd(cd)
+    return sum(1 for x in recs if not x[2] and x[0] > base)
 
 
 def _cla_shop_odds(r, nord, cs):
@@ -1172,7 +1205,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
     if ny:
         return ny
 
-    last = _last(n, False, at)
+    last = _cla_last(n, False, at) if kind == 'cla' else _last(n, False, at)
     v = P._v2_ops().get(n, {})
     base = v.get(srv.CDK) if kind == 'cla' else v.get(srv.REL)
     c = (atd - last[0]).days if last else ((atd - _dd(base)).days if base else None)
@@ -1209,8 +1242,7 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
             tn, _, tmx = _tail_hint(fg, c)
             if tn and tmx is not None:
                 k = max(1, -(-tmx // 7))
-                hint = ('最近 %d 期内会有一次（历史上等满 %d 天的 %d 人，最晚又等了 %d 天）'
-                        % (k, c, tn, tmx))
+                hint = '根据历史规律，预计在%s会有一次' % _tail_range_txt(atd, tmx)
             elif not tn:
                 hint = '已超历史上所有首次 UP 的等待纪录（最长 %d 天），只能等下一轮' % fg[-1]
         try:
@@ -1218,12 +1250,15 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
         except Exception:
             q = []
         pos = (q.index(n) + 1) if n in q else None
+        _noup = '迁入中坚后尚未 UP' if fam == 'cla' else '尚未首次 UP'
         if pos:
-            return '尚未首次 UP，队列第 %d / %d 位；%s%s' % (
-                pos, len(q), ('预计 %s' % fwhen) if fwhen else (hint or '无可靠时间'), mig)
+            return '%s，队列第 %d / %d 位；%s%s' % (
+                _noup, pos, len(q), ('预计 %s' % fwhen) if fwhen else (hint or '无可靠时间'), mig)
         if fwhen:
+            if fam == 'cla':
+                return '迁入中坚后尚未 UP，%s大概率会有一次%s' % (fwhen, mig)
             return '过实装首出后尚未再 UP，%s大概率会有一次%s' % (fwhen, mig)
-        return '尚未首次 UP，' + (hint or '暂无可靠时间') + mig
+        return _noup + '，' + (hint or '暂无可靠时间') + mig
 
     cur = _pool_span(n, at, active=True)
     lastp = _pool_span(n, at)
@@ -1234,11 +1269,15 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
         lead = '刚刚结束 UP（%s 收池）；' % lastp[1].isoformat()
 
     if win is None:
+        _gu2 = _gaps(fam, r, False, atd)
+        _tn, _, _tmx = _tail_hint(_gu2, c)
+        if _tmx is not None:
+            return lead + ('根据历史规律，预计在%s会有一次' % _tail_range_txt(atd, _tmx)) + tail + mig
         body = ('已超历史常见区间，随时可能，但不宜当作近期事件'
-                if _beyond(_gaps(fam, r, False, atd), c) else '历史样本不足，暂不给时间')
+                if _beyond(_gu2, c) else '历史样本不足，暂不给时间')
         return lead + body + tail + mig
 
-    ls = _last(n, True, at)
+    ls = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
     if not ls and r in (6, 5) and fam == 'std':
         qq = [x[1] for x in _shop_head(atd, r)]
         if n in qq:
@@ -1270,16 +1309,25 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
                             _utxt, _stxt)
                 return lead + body + tail + mig
 
-    ls = _last(n, True, at)
+    ls = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
+    sw = None
+    _c_shop = None
     if ls:
-        sw, _ns = _window(fam, r, True, (atd - ls[0]).days, atd)
-        if sw:
+        _c_shop = (atd - ls[0]).days
+        sw, _ns = _window(fam, r, True, _c_shop, atd)
+    elif fam == 'cla':
+        _cd = (P._v2_ops().get(n) or {}).get(srv.CDK)
+        if _cd:
+            _c_shop = (atd - _dd(_cd)).days
+            sw, _ns = _rest_window(_first_gaps('cla', r, 'shop', atd), _c_shop)
+    if sw:
+        if True:
             s0, s1 = _plus(atd, sw[0]), _plus(atd, sw[2])
             u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
             stxt, utxt = _win_txt(sw, atd, _cut), _win_txt(win, atd, _cut)
             shop_word = '直接进店' if kind == 'cla' else '进店'
             _near_u, _near_s = (win[1] <= 45), (sw[1] <= 45)
-            cs = (atd - ls[0]).days
+            cs = _c_shop
             _cla_p = None
             if fam == 'cla':
                 _nr = _cla_nord(n, atd)
@@ -1365,8 +1413,8 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
     fh = _future_hit(n, at, shop=True)
     if fh:
         return '已官宣在 %s 进店' % _fmt_rec(fh[0], fh[1])
-    last = _last(n, True, at)
     fam = 'cla' if kind == 'cla' else 'std'
+    last = _cla_last(n, True, at) if fam == 'cla' else _last(n, True, at)
     cur = _pool_span(n, at, shop=True, active=True)
     lastp = _pool_span(n, at, shop=True)
     if last:
@@ -1387,7 +1435,7 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
     elif lastp and 0 <= (atd - lastp[1]).days <= 21:
         lead = '刚刚进过店（%s 收池）；' % lastp[1].isoformat()
     elif not last:
-        lead = '从未进过店；'
+        lead = '迁入中坚后尚未进过店；' if fam == 'cla' else '从未进过店；'
         never = True
     if never and c is not None:
         if r == 6 and fam == 'std':
@@ -1403,17 +1451,19 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
         fg = _first_gaps(fam, r, 'shop', atd)
         tn, _, tmx = _tail_hint(fg, c)
         if tmx is not None and (win is None or tmx <= 42):
-            k = max(1, -(-tmx // 7))
-            return lead + ('最近 %d 期内会进店（历史上等满 %d 天还没进店的 %d 人，'
-                           '最晚又等了 %d 天）' % (k, c, tn, tmx)) + mig
+            return lead + ('根据历史规律，预计会在%s进店' % _tail_range_txt(atd, tmx)) + mig
         if win is None:
             if fg and not tn:
                 return lead + ('已超历史上所有首次进店的等待纪录（最长 %d 天），'
                                '没有先例可参照，随时可能' % fg[-1]) + mig
             return lead + '历史样本不足，暂不给时间' + mig
     elif win is None:
+        _gs2 = _gaps(fam, r, True, atd)
+        _tn, _, _tmx = _tail_hint(_gs2, c)
+        if _tmx is not None:
+            return lead + ('根据历史规律，预计会在%s进店' % _tail_range_txt(atd, _tmx)) + mig
         body = ('已超历史常见区间，随时可能，但不宜当作近期事件'
-                if _beyond(_gaps(fam, r, True, atd), c) else '历史样本不足，暂不给时间')
+                if _beyond(_gs2, c) else '历史样本不足，暂不给时间')
         return lead + body + mig
     if _is_near_txt(when):
         body = '%s大概率进店' % when
