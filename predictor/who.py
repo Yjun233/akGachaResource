@@ -366,6 +366,8 @@ def _first_rhythm(at):
             tab[cur][1] += 1 if f else 0
         if f:
             prev, dlast = i, s
+    if prev is not None and len(ps) - 1 == prev:
+        cur = -1
     out = (cur, dlast, dict(tab))
     _RHYTHM[at] = out
     return out
@@ -402,10 +404,72 @@ def _first_rhythm_span(at, pos, c):
     d, last_first, tab = _first_rhythm(at)
     nd = (d + 1) if d is not None else 0
     if pos == 1:
-        if nd >= 2 or (c is not None and c >= 700):
+        if nd >= 2 or (nd >= 1 and c is not None and c >= 700):
             return _periods_dates(at, 1, 2)
         return _periods_dates(at, 2, 3)
     return _periods_dates(at, max(1, 3 * pos - 3), 3 * pos)
+
+
+def _first_five_span(at, n, r=5):
+    """五星「标准池、从未进店」的首次进店窗口 (lo, hi)：实装→首进的剩余等待分布（同 next_shop）。
+
+    五星没有六星那种池级首进节律（无 d 锁定、每期可有多个首进），沿用 `_first_gaps` + 已等天数 c0。
+    """
+    atd = _vis(at)
+    rel = (P._v2_ops().get(n) or {}).get(srv.REL)
+    if not rel:
+        return None
+    c0 = (atd - _dd(rel)).days
+    fg = _first_gaps('std', r, 'shop', atd)
+    w, _ns = _rest_window(fg, c0)
+    if not w:
+        return None
+    return _plus(atd, w[0]), _plus(atd, w[2])
+
+
+def _cla_nord(n, atd):
+    """中坚池：自上次中坚「进店」以来该员在中坚池出过几次普通 UP（非进店）。
+
+    中坚的进店周期是按「进店 → 普通 UP × k → 进店」走的（三服一致）：
+      六星 k 多为 1（约 87% 下一次露面即进店），五星 k 多为 2（1 次普通 UP 后再露面才进店）；
+      自上次进店还没出过普通 UP（nord=0）时，下一次露面几乎一定是普通 UP（进店 0~5%）。
+    返回 None 表示没有中坚进店记录。
+    """
+    recs = [x for x in _records().get(n, []) if x[1] == 'classic' and x[0] < atd]
+    shops = [x[0] for x in recs if x[2]]
+    if not shops:
+        return None
+    return sum(1 for x in recs if not x[2] and x[0] > shops[-1])
+
+
+def _cla_shop_odds(r, nord, cs):
+    """中坚池：在 (星级, nord, 距上次进店 cs 天) 状态下，下一次露面是「直接进店」的经验概率。
+
+    分桶来自三服 classic 历史（每期快照，pooled；见 `研究/中坚进店周期与普通UP-2026-12-19.md`）：
+      六星 nord=1：cs<200 46% / 200~350 83% / 350~450 92% / 450~550 99% / ≥550 100%；nord≥2 100%；nord=0 ~3%
+      五星 nord≥2 95%；否则 0~20%。
+    """
+    if nord is None:
+        return None
+    if r == 6:
+        if nord >= 2:
+            return 1.0
+        if nord == 1:
+            if cs < 200:
+                return 0.46
+            if cs < 350:
+                return 0.83
+            if cs < 450:
+                return 0.92
+            if cs < 550:
+                return 0.99
+            return 1.0
+        return 0.03
+    if nord >= 2:
+        return 0.95
+    if nord == 1 and cs >= 650:
+        return 0.2
+    return 0.05
 
 
 def _txt_first_rhythm(n, at, c):
@@ -426,19 +490,20 @@ def _txt_first_rhythm(n, at, c):
     s0, s1 = _first_rhythm_span(at, pos, c)
     sp = _mspan(s0, s1)
     if pos == 1:
+        if nd == 0:
+            lf = ('%s' % last_first.isoformat()) if last_first else '上一期'
+            return ('首进队首；上一期（%s）刚出现首次进店，预计在 %s会进店' % (lf, sp))
         if nd >= 3:
-            return ('首进队首；进店位已连空 %d 期，历史上最多只空到 %d 期，'
+            return ('首进队首；已连续 %d 期未出现首次进店（历史最多 %d 期），'
                     '预计在 %s会进店' % (nd, hi, sp))
         if nd == 2:
-            return ('首进队首；进店位已连空 2 期，历史上这时极大概率会开'
-                    '（最长空 %d 期），预计在 %s会进店' % (hi, sp))
+            return ('首进队首；已连续 2 期未出现首次进店，预计在 %s会进店' % sp)
         if c >= 700:
             sep = '一' if nd == 1 else str(nd)
             lf = ('%s开启' % last_first.isoformat()) if last_first else '—'
             return ('首进队首；上个首进（%s）刚隔%s期；按历史规律，四到六成会在两期内进店，'
                     '预计在 %s，机会不小' % (lf, sep, sp))
-        return ('首进队首；进店位刚开过首进（连着开很少见），且你才等 %d 天，'
-                '预计在 %s' % (c, sp))
+        return '首进队首；已连续 1 期未出现首次进店，预计在 %s会进店' % sp
     if pos > 8:
         return ('首进队列第 %d / %d 位；前面 %d 人还没进过店，按历史节奏外推，'
                 '预计在 %s轮到' % (pos, len(q), pos - 1, sp))
@@ -1174,26 +1239,36 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
         return lead + body + tail + mig
 
     ls = _last(n, True, at)
-    if not ls and r == 6 and fam == 'std':
-        q6 = [x[1] for x in _shop_head(atd, 6)]
-        if n in q6:
-            _pos = q6.index(n) + 1
-            _relv = (P._v2_ops().get(n) or {}).get(srv.REL)
-            _c0 = (atd - _dd(_relv)).days if _relv else None
-            _s0, _s1 = _first_rhythm_span(atd, _pos, _c0)
-            _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
-            _stxt, _utxt = _mspan(_s0, _s1), _mspan(_u0, _u1)
-            if _pos <= 3:
-                body = '下次露面大概率是首次进店（%s）' % _stxt
-            elif _pos <= 5:
-                if _utxt == _stxt:
-                    body = '%s会有一次露面，是先有一次普通 UP、还是直接首次进店不好说' % _utxt
-                else:
-                    body = '要么在 %s有一次普通 UP；要么等到 %s首次进店' % (_utxt, _stxt)
+    if not ls and r in (6, 5) and fam == 'std':
+        qq = [x[1] for x in _shop_head(atd, r)]
+        if n in qq:
+            _pos = qq.index(n) + 1
+            if r == 6:
+                _relv = (P._v2_ops().get(n) or {}).get(srv.REL)
+                _c0 = (atd - _dd(_relv)).days if _relv else None
+                _span = _first_rhythm_span(atd, _pos, _c0)
             else:
-                body = '首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s' % (
-                    _utxt, _stxt)
-            return lead + body + tail + mig
+                _span = _first_five_span(atd, n, r)
+            if _span:
+                _s0, _s1 = _span
+                _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
+                _stxt, _utxt = _mspan(_s0, _s1), _mspan(_u0, _u1)
+                if _pos <= 3:
+                    body = '下次露面大概率是首次进店（%s）' % _stxt
+                elif _pos <= 5:
+                    if _utxt == _stxt:
+                        body = '%s会有一次露面，是先有一次普通 UP、还是直接首次进店不好说' % _utxt
+                    elif _s0 < _u0:
+                        body = '要么等到 %s首次进店；要么在 %s有一次普通 UP' % (_stxt, _utxt)
+                    else:
+                        body = '要么在 %s有一次普通 UP；要么等到 %s首次进店' % (_utxt, _stxt)
+                else:
+                    if _u1 < _s0:
+                        body = '预计在 %s' % _utxt
+                    else:
+                        body = '首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s' % (
+                            _utxt, _stxt)
+                return lead + body + tail + mig
 
     ls = _last(n, True, at)
     if ls:
@@ -1204,32 +1279,48 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None):
             stxt, utxt = _win_txt(sw, atd, _cut), _win_txt(win, atd, _cut)
             shop_word = '直接进店' if kind == 'cla' else '进店'
             _near_u, _near_s = (win[1] <= 45), (sw[1] <= 45)
-            gg = _gaps(fam, r, True, atd)
             cs = (atd - ls[0]).days
-            cpct = 100.0 * sum(1 for x in gg if x <= cs) / len(gg) if gg else 0.0
-            gu = _gaps(fam, r, False, atd)
-            cu = c if c is not None else 0
-            upct = 100.0 * sum(1 for x in gu if x <= cu) / len(gu) if gu else 0.0
-            if s1 < u0:
-                body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
-                return lead + body + tail + mig
-            if s0 <= u1 and not (_near_u and _near_s):
-                if cpct >= 40:
+            _cla_p = None
+            if fam == 'cla':
+                _nr = _cla_nord(n, atd)
+                _cla_p = _cla_shop_odds(r, _nr, cs)
+            if _cla_p is not None:
+                if _cla_p >= 0.75:
                     body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
                     return lead + body + tail + mig
-                if u0 < s1 and upct >= 70:
-                    if utxt == stxt:
-                        body = '%s会有一次露面，是普通 UP 还是进店不好说' % utxt
-                    else:
-                        body = '要么先有一次普通 UP（%s）；要么等%s（%s）' % (utxt, shop_word, stxt)
-                    return lead + body + tail + mig
-                if u0 < s1:
+                if _cla_p > 0.25:
                     if utxt == stxt:
                         body = '%s会有一次露面，是普通 UP 还是%s不好说' % (utxt, shop_word)
                     else:
                         body = '下次露面普通 UP 和%s都有可能：普通 UP 预计在 %s，%s预计在 %s' % (
                             shop_word, utxt, shop_word, stxt)
                     return lead + body + tail + mig
+            else:
+                gg = _gaps(fam, r, True, atd)
+                cpct = 100.0 * sum(1 for x in gg if x <= cs) / len(gg) if gg else 0.0
+                gu = _gaps(fam, r, False, atd)
+                cu = c if c is not None else 0
+                upct = 100.0 * sum(1 for x in gu if x <= cu) / len(gu) if gu else 0.0
+                if s1 < u0:
+                    body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
+                    return lead + body + tail + mig
+                if s0 <= u1 and not (_near_u and _near_s):
+                    if cpct >= 40:
+                        body = '下次露面大概率是%s（%s）' % (shop_word, stxt)
+                        return lead + body + tail + mig
+                    if u0 < s1 and upct >= 70:
+                        if utxt == stxt:
+                            body = '%s会有一次露面，是普通 UP 还是进店不好说' % utxt
+                        else:
+                            body = '要么先有一次普通 UP（%s）；要么等%s（%s）' % (utxt, shop_word, stxt)
+                        return lead + body + tail + mig
+                    if u0 < s1:
+                        if utxt == stxt:
+                            body = '%s会有一次露面，是普通 UP 还是%s不好说' % (utxt, shop_word)
+                        else:
+                            body = '下次露面普通 UP 和%s都有可能：普通 UP 预计在 %s，%s预计在 %s' % (
+                                shop_word, utxt, shop_word, stxt)
+                        return lead + body + tail + mig
 
     if _is_near_txt(when):
         body = ('%s大概率再有一次' % when) if lead else ('%s大概率 UP' % when)
@@ -1303,6 +1394,12 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False):
             txt = _txt_first_rhythm(n, atd, c)
             if txt:
                 return txt + mig
+        if r == 5 and fam == 'std':
+            q5 = [x[1] for x in _shop_head(atd, 5)]
+            if n in q5:
+                _p = q5.index(n) + 1
+                lead = ('首进队首；' if _p == 1 else
+                        '首进队列第 %d / %d 位；前面 %d 人还没进过店，' % (_p, len(q5), _p - 1))
         fg = _first_gaps(fam, r, 'shop', atd)
         tn, _, tmx = _tail_hint(fg, c)
         if tmx is not None and (win is None or tmx <= 42):
