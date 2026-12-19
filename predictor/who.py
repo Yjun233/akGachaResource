@@ -622,6 +622,108 @@ def _future_hit(n, at, shop=None):
     return min(hits) if hits else None
 
 
+_REL_LAG = {}
+
+
+def _rel_lag():
+    """本服相对国服「实装日」的滞后（天）：近 12 个已实装批次的中位，取 p25/p50/p75。
+
+    同批干员（同一国服实装日）先去重成批次，避免一次多干员的卡池重复计权。
+    返回 (p25, p50, p75)；样本不足或本服＝国服时返回 None。
+    """
+    if srv.CODE == 'sc':
+        return None
+    if srv.CODE in _REL_LAG:
+        return _REL_LAG[srv.CODE]
+    batches = collections.defaultdict(list)
+    for v in P._v2_ops().values():
+        sc = v.get('scReleaseDate')
+        rd = v.get(srv.REL)
+        if not sc or not rd:
+            continue
+        lag = (_dd(rd) - _dd(sc)).days
+        if lag >= 0:
+            batches[str(sc)[:10]].append(lag)
+    rows = sorted((d, sorted(x)[len(x) // 2]) for d, x in batches.items())[-12:]
+    lags = sorted(x[1] for x in rows)
+    out = None
+    if len(lags) >= 4:
+        q = lambda qq: lags[max(0, min(len(lags) - 1, int(len(lags) * qq)))]
+        out = (q(.25), q(.50), q(.75))
+    _REL_LAG[srv.CODE] = out
+    return out
+
+
+def _rel_span(v, atd):
+    """某干员在本服的实装月份范围 (date, date)；已实装或估不出时返回 None。"""
+    rel = v.get(srv.REL)
+    if rel:
+        rd = _dd(rel)
+        return (rd, rd) if rd > atd else None
+    sc = v.get('scReleaseDate')
+    if not sc:
+        return None
+    scd = _dd(sc)
+    if atd < scd:
+        return (scd, scd)
+    st = _rel_lag()
+    if not st:
+        return None
+    return (scd + datetime.timedelta(days=st[0]), scd + datetime.timedelta(days=st[2]))
+
+
+def _not_yet(n, atd):
+    """该员在本服**尚未实装**时返回一句实装时间文案（实装日期范围），否则 None。
+
+    · 限定干员：**照抄同期（同国服实装日）常驻干员的预计实装月份**
+      （2026-12-19 用户定；限定与同批常驻历史 100% 同日实装）。
+    · 本服实装日已给出且在未来 ⇒ 用该月（不精确到日，见方案 7.1）
+    · 本服还没有实装日 ⇒ 用国服实装日 + 本服近 12 批实装滞后（p25~p75）估月份范围
+    · 国服也还没实装 ⇒ 给国服月份
+    """
+    v = P._v2_ops().get(n) or {}
+    if v.get('isLimited'):
+        sc = v.get('scReleaseDate')
+        if sc:
+            sc10 = str(sc)[:10]
+            spans = []
+            for k, w in P._v2_ops().items():
+                if k == n or w.get('isLimited'):
+                    continue
+                wsc = w.get('scReleaseDate')
+                if wsc and str(wsc)[:10] == sc10:
+                    sp = _rel_span(w, atd)
+                    if sp:
+                        spans.append(sp)
+            if spans:
+                a = min(x[0] for x in spans)
+                b = max(x[1] for x in spans)
+                if b < atd:
+                    return '尚未实装；已到本服实装窗口（等官方公布）'
+                return '尚未实装（预计 %s实装）' % _mspan(max(a, atd), b)
+    rel = v.get(srv.REL)
+    if rel:
+        rd = _dd(rel)
+        if rd > atd:
+            return '尚未实装（预计 %s实装）' % _mspan(rd, rd)
+        return None
+    sc = v.get('scReleaseDate')
+    if not sc:
+        return None
+    scd = _dd(sc)
+    if atd < scd:
+        return '尚未实装（国服预计 %s实装）' % _mspan(scd, scd)
+    st = _rel_lag()
+    if not st:
+        return '尚未实装；暂无实装日期'
+    a = scd + datetime.timedelta(days=st[0])
+    b = scd + datetime.timedelta(days=st[2])
+    if b < atd:
+        return '尚未实装；按国服实装节奏推算，已到本服实装窗口（等官方公布）'
+    return ('尚未实装；按国服 %s实装与外服实装节奏推算，预计 %s实装'
+            % (_mspan(scd, scd), _mspan(max(a, atd), b)))
+
+
 def _span_txt(s, e):
     """池内只说开始日（12-08 用户定：对外不写 04:00~03:59 这类时刻区间）。
 
@@ -694,6 +796,10 @@ def _txt_up(n, r, at, kind, cla):
     fh = _future_hit(n, at)
     if fh:
         return '已官宣在 %s UP' % _fmt_rec(fh[0], fh[1])
+    ny = _not_yet(n, atd)
+    if ny:
+        # 未实装：只说实装时间范围（不写「实装当期即首次 UP」——用户 2026-12-19 定）
+        return ny
 
     last = _last(n, False, at)
     v = P._v2_ops().get(n, {})
@@ -1018,7 +1124,10 @@ def main():
             last_shop=_fmt_rec(ls[0], ls[1]) if ls else '无记录',
         )
         if lim:
-            rec['next_up'] = '限定干员，只在限定池出现，不给时点'
+            _ny = _not_yet(n, ATD)
+            # 未实装限定：只报照抄同批常驻的实装月份（用户 12-19 定：不再拼「不给时点」）；
+            # 已实装限定：仍只有这一句（限定池排期不可测）。
+            rec['next_up'] = _ny if _ny else '限定干员，只在限定池出现，不给时点'
             rec['next_shop'] = ''
             rec['next_cla'] = ''
             rec['migrate'] = ''
