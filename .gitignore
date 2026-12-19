@@ -18,3 +18,7 @@ scripts/.tc_kdocs_file_id
 # Python 字节码缓存：predictor/ 下的脚本本地跑完会留一份
 # （CI 里由 run_predictions.py 传 PYTHONDONTWRITEBYTECODE=1 关掉，但本地直接跑 who.py 仍会有）
 predictor/__pycache__/
+
+# 本机快捷方式：双击即「打包 predictor/ + 重跑三服产物」的批处理。
+# 只忽略根目录这一个文件（不扩大到 *.cmd，免得以后真要提交的脚本被误挡）。
+/sync-predict.cmd
