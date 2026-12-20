@@ -114,17 +114,44 @@ def git(*args):
         return ''
 
 
+def _meta_only_predictions(ddir):
+    """metadata.json 相对 HEAD 是否只改了 `predictions` 块（那是本脚本自己的产物）。
+
+    metadata.json 同时是输入（generatedAt）和输出（predictions 版本块）—— 和
+    predictions_*.json 一样，只改 predictions 块不该让 dataDirty 变成 true。
+    """
+    try:
+        rel = os.path.relpath(os.path.join(ddir, 'metadata.json'), REPO).replace('\\', '/')
+        head = git('show', 'HEAD:%s' % rel)
+        if not head:
+            return False
+        with open(os.path.join(ddir, 'metadata.json'), encoding='utf-8') as f:
+            cur = json.load(f)
+        old = json.loads(head)
+        old.pop('predictions', None)
+        cur.pop('predictions', None)
+        return old == cur
+    except Exception:
+        return False
+
+
 def data_state(ddir):
     """(commit, dirty)：数据取自哪个提交 + 工作区里的数据是否又改过。
 
     ⚠️ 本管线跑在「数据已写完、还没提交」的位置，所以真实数据 = HEAD + 工作区改动。
        dirty=True 就是提醒读者：commit 只是基准，具体内容以工作区为准（同一次运行
-       里 predictions_*.json 自身不算，它们是产物不是输入）。
+       里 predictions_*.json 自身不算，它们是产物不是输入；metadata.json 里只有
+       predictions 块变了也不算）。
     """
     commit = git('rev-parse', 'HEAD')
     out = git('status', '--porcelain', '--', ddir)
-    lines = [x for x in out.splitlines()
-             if x.strip() and 'predictions_' not in x]
+    lines = []
+    for x in out.splitlines():
+        if not x.strip() or 'predictions_' in x:
+            continue
+        if os.path.basename(x[3:].strip()) == 'metadata.json' and _meta_only_predictions(ddir):
+            continue
+        lines.append(x)
     return commit, bool(lines)
 
 
