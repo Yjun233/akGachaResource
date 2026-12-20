@@ -10,8 +10,10 @@
     ① 主卡池文件名      banners_{CODE}.json
     ② 中坚卡池文件名    banners_cla_{CODE}.json（国服另有历史名 banners_mid_sc.json）
     ③ 实装日字段        {CODE}ReleaseDate
-    ④ 中坚迁入日字段    国服叫 classicDate（无 sc 前缀！），其余叫 {CODE}ClassicDate
+    ④ 中坚日期字段      {CODE}ClassicDate（迁入中坚日）/ {CODE}ExcludeDate（离开标准池日）
   2026-10-12 实测：predict.py / forecast.py 里与服务端相关的硬编码一共只有这四处。
+  2026-12-20 用户优化 operators.json：拆成 ExcludeDate（离开标准池日）与 ClassicDate（迁入中坚日），
+  三服均带 {CODE} 前缀（原国服无前缀的 classicDate 已废）。
 
 ⚠️ 参数是「每服每池」独立的（TH / COOLPOOLS / CLA_* 等仍写在各自的文件里，
    需要按服区分时在文件内用 `if srv.CODE == 'en'` 覆盖，不要塞进本模块，
@@ -40,6 +42,7 @@ D = _dir_env('ARK_DATA_DIR', 'E:/Arkstore/akGachaWorkSpace/akGachaResource/data/
 
 REL = '%sReleaseDate' % CODE
 CDK = '%sClassicDate' % CODE
+EXCL = '%sExcludeDate' % CODE
 
 NAME_KEY = 'scName'
 CHAR_KEY = 'scCharName'

@@ -10,7 +10,8 @@ predict（3531 行、连带 events / LTR / plans 等）import 进来只为了 4 
   · `shiftout()` —— 中坚甄选 / 中坚必new池 的 14 天顺延（原 `predict._shiftout`；
     CLI 窗口 `CLA_WINDOWS` / `--no-cla-auto` / `NEWP_NOTE` 仍由 predict 的薄包装传入）
   · `History` —— 选中池子的历史底账（operators / series / _full / TARGET / END /
-    cup / cupT / dup / csh / csh_std / cup_std / POOL）、`truncate()`、`firstup_queue()`
+    cup / cupT / dup / csh / csh_std / cup_std / POOL；`cd`=ClassicDate 迁入中坚日、`ex`=ExcludeDate 离开标准池日）、
+    `truncate()`、`firstup_queue()`
 
 `predict.Model(History)` 是它的子类（另加 TH/PRUNE/run/fit…）；
 `who.py` 的 `Cla` 直接用 `History('classic')`。
@@ -100,7 +101,7 @@ class History:
     """选中池子的历史底账（`predict.Model` 与 `who.Cla` 共用的那部分）。
 
     字段（口径与 predict.Model 完全一致）：
-      ops / byname / cid / cd / rel
+      ops / byname / cid / cd（ClassicDate 迁入中坚日）/ ex（ExcludeDate 离开标准池日）/ rel
       series / _full / N / T / TARGET / END
       cup / cupT（冷却计入池的 UP 日；(日, 池型)）、dup / csh / csh_std / cup_std / POOL
     方法：
@@ -118,6 +119,8 @@ class History:
         self.cid = {v['name']: k for k, v in self.ops.items()}
         self.cd = {v['name']: v[srv.CDK]
                    for v in self.ops.values() if v.get(srv.CDK)}
+        self.ex = {v['name']: v[srv.EXCL]
+                   for v in self.ops.values() if v.get(srv.EXCL)}
         self.rel = {v['name']: dd(v[srv.REL])
                     for v in self.ops.values() if v.get(srv.REL)}
         self.series = sorted([v for v in b.values() if v.get('type') == pool],
@@ -222,7 +225,7 @@ class History:
             if v.get('rarity') != r or v.get('isLimited') or n not in self.rel:
                 continue
             if self.rel[n] > t: continue
-            if self.cd.get(n) and dd(self.cd[n]) <= t: continue
+            if self.ex.get(n) and dd(self.ex[n]) <= t: continue
             if (t - self.rel[n]).days > 700: continue
             if self.FQ_LIM_ON:
                 upped = any(x[0] < t and x[1] in STD for x in self.cupT.get(n, []))
