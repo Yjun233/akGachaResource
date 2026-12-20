@@ -484,14 +484,18 @@ async function main() {
     }
   }
 
-  /* ⚠️ tcClassicDate = **转入中坚寻访的日期**，按 lib/mid-batches.mjs 的批次表 + 繁中实装日判定。
-     2026-10-04 改：以前是「该干员第一次出现在中坚寻访卡池」—— 那是**轮换 UP** 的日期而不是转入
-     日期（实测差几个月），且没轮到就 null；繁中资料页没有这个字段，只能硬编码批次。 */
+  /* ⚠️ 两个字段（2026-12-20 拆分），按 lib/mid-batches.mjs 的批次表 + 繁中实装日判定：
+       · tcExcludeDate = **离开【標準尋訪】/【限定尋訪】的日期**
+       · tcClassicDate = **进入【中堅尋訪】的日期**（两者不同：移出后过一段时间才入池）
+     2026-10-04 改：以前 tcClassicDate 是「该干员第一次出现在中坚寻访卡池」—— 那是**轮换 UP**
+     的日期而不是转入日期（实测差几个月），且没轮到就 null；繁中资料页没有这个字段，只能硬编码批次。 */
   const midOf = makeMidBatchResolver('tc');
   const midChanged = [];
   for (const op of Object.values(cnOperators)) {
     const before = op.tcClassicDate ?? null;
-    op.tcClassicDate = midOf(op);
+    const mid = midOf(op);
+    op.tcExcludeDate = mid?.exclude ?? null;
+    op.tcClassicDate = mid?.enter ?? null;
     if (before !== op.tcClassicDate) midChanged.push(`${op.scName} ${before || '—'} → ${op.tcClassicDate || '—'}`);
   }
 
@@ -555,13 +559,14 @@ async function main() {
   console.log(`  各类型 ${ord.filter((t) => byType[t]).map((t) => `${t}×${byType[t]}`).join('  ')}`);
   console.log(`  tcGeneratedAt（数据更新日）${tcGeneratedAt}`);
   console.log(`  干员：tcReleaseDate ${[...firstSeen].length} 个 / `
-    + `tcClassicDate ${Object.values(cnOperators).filter((o) => o.tcClassicDate).length} 个（批次表判定）`);
+    + `tcClassicDate ${Object.values(cnOperators).filter((o) => o.tcClassicDate).length} 个 / `
+    + `tcExcludeDate ${Object.values(cnOperators).filter((o) => o.tcExcludeDate).length} 个（批次表判定）`);
   /* 中坚批次核对（2026-10-04）：批次表里只有日期，「这段到底有哪些干员」靠这份输出确认。 */
   {
     const mid = dryRun('tc', cnOperators);
     console.log('  中坚批次（按繁中实装日切段；名单也按实装日排序，首尾一眼可核对）：');
     for (const g of mid.groups) {
-      console.log(`    ${g.date || '（未转入）'}（${g.kind === 'override' ? '特例' : '批次'} ${g.from || '开服'} ~ ${g.to}）`
+      console.log(`    ${g.enter ? `入池 ${g.enter} / 移出 ${g.exclude}` : '（未转入）'}（${g.kind === 'override' ? '特例' : '批次'} ${g.from || '开服'} ~ ${g.to}）`
         + ` ${g.count} 位 · 首 ${g.first} / 末 ${g.last}`);
       if (g.names.length) console.log(`      ${g.names.join('、')}`);
     }

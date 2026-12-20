@@ -453,33 +453,41 @@ async function fetchOperators() {
   return { rows };
 }
 
-/** 进入中坚寻访的日期（寻访规则 第 5 节） */
+/** 国服：离开标准池的日期（第 5 节「移出时间」）与进入中坚池的日期（第 11 节「收录时间」） */
 async function fetchClassicDates() {
-  console.log('· 抓取寻访规则（中坚移出批次）...');
-  const json = await requestJson({
+  console.log('· 抓取寻访规则（中坚移出 / 收录批次）...');
+  const params = {
     action: 'parse',
     page: '寻访规则',
     prop: 'wikitext',
-    section: 5,
     format: 'json',
     formatversion: 2,
-  });
-  const wikitext = json.parse.wikitext;
-  const map = new Map();
+  };
+  const [s5, s11] = await Promise.all([
+    requestJson({ ...params, section: 5 }),
+    requestJson({ ...params, section: 11 }),
+  ]);
 
-  // 每个批次：移出时间 + 6★/5★ 列表
-  const blocks = wikitext.split(/\{\|/).filter((b) => b.includes('移出时间'));
-  for (const block of blocks) {
-    const date = toDate(/移出时间：?\s*([\d-]+)/.exec(block)?.[1] || '');
-    if (!date) continue;
-    for (const m of block.matchAll(/[\u2605]{5,6}\s*\n\|([^\n]+)/g)) {
-      for (const name of m[1].split('/').map((s) => s.trim())) {
-        if (name) map.set(name, date);
+  /* 两节的表格结构相同：每个批次一个 `{|` 块，含「移出时间：YYYY-MM-DD」或「收录时间：YYYY-MM-DD」，
+     后面跟 ★5/★6 名单（`!★★★★★★` 换行后 `|名字 / 名字`）。 */
+  const parse = (wikitext, label) => {
+    const map = new Map();
+    const dateRe = new RegExp(`${label}：?\\s*([\\d-]+)`);
+    for (const block of wikitext.split(/\{\|/).filter((b) => b.includes(label))) {
+      const date = toDate(dateRe.exec(block)?.[1] || '');
+      if (!date) continue;
+      for (const m of block.matchAll(/[\u2605]{5,6}\s*\n\|([^\n]+)/g)) {
+        for (const name of m[1].split('/').map((s) => s.trim())) {
+          if (name) map.set(name, date);
+        }
       }
     }
-  }
-  console.log(`  → 批次干员 ${map.size} 位`);
-  return map;
+    return map;
+  };
+  const excludeMap = parse(s5.parse.wikitext, '移出时间');
+  const enterMap = parse(s11.parse.wikitext, '收录时间');
+  console.log(`  → 移出 ${excludeMap.size} 位 / 收录 ${enterMap.size} 位`);
+  return { excludeMap, enterMap };
 }
 
 /** 卡池页：index -> 各年度子页 */
@@ -777,7 +785,7 @@ function splitSections(content) {
 // ---------------------------------------------------------------- 主流程
 
 async function main() {
-  const [operatorData, classicMap, pages] = await Promise.all([
+  const [operatorData, classic, pages] = await Promise.all([
     fetchOperators(),
     fetchClassicDates(),
     fetchBannerPages(),
@@ -841,8 +849,11 @@ async function main() {
       tcReleaseDate: prev.tcReleaseDate ?? null,  // 繁中服实装日（由 fetch-data-tc.mjs 填）
       obtainMethod,
       isLimited: /限定寻访/.test(obtainMethod),
-      scClassicDate: classicMap.get(row.page) || null,  // 国服进入中坚寻访的日期（2026-10-12 由 `classicDate` 改名）
+      scExcludeDate: classic.excludeMap.get(row.page) || null,  // 国服离开标准/限定寻访的日期（2026-12-20 新增）
+      scClassicDate: classic.enterMap.get(row.page) || null,    // 国服进入中坚寻访的日期（2026-12-20 口径变更，此前存的是移出日）
+      enExcludeDate: prev.enExcludeDate ?? null,  // 国际服离开标准/限定寻访的日期（由 fetch-data-en.mjs 填）
       enClassicDate: prev.enClassicDate ?? null,  // 国际服进入中坚寻访的日期（同上）
+      tcExcludeDate: prev.tcExcludeDate ?? null,  // 繁中服离开标准/限定寻访的日期（由 fetch-data-tc.mjs 填）
       tcClassicDate: prev.tcClassicDate ?? null,  // 繁中服进入中坚寻访的日期（同上）
       alter: [],                                  // 该干员的**异格** charId 数组（下面统一填）
       /* 阵营（官方解包 `character_table.json`）—— **`power` 数组**（2026-11-18 重构，
@@ -1429,7 +1440,9 @@ function validate(operators, banners, meta) {
   }
   for (const [cid, op] of Object.entries(operators)) {
     for (const f of ['scName', 'enName', 'jpName', 'charId', 'rarity', 'scReleaseDate',
-      'enReleaseDate', 'tcReleaseDate', 'obtainMethod', 'isLimited', 'scClassicDate', 'profession']) {
+      'enReleaseDate', 'tcReleaseDate', 'obtainMethod', 'isLimited',
+      'scExcludeDate', 'scClassicDate', 'enExcludeDate', 'enClassicDate',
+      'tcExcludeDate', 'tcClassicDate', 'profession']) {
       if (op[f] === undefined) problems.push(`干员 ${cid} 缺少字段 ${f}`);
     }
     if ('name' in op) problems.push(`干员 ${cid} 仍有已废弃的字段 name`);

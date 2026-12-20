@@ -702,14 +702,18 @@ async function main() {
     else if (fallback) enReleaseFromBanner += 1;
   }
 
-  /* ⚠️ enClassicDate = **转入中坚寻访的日期**，按 lib/mid-batches.mjs 的批次表 + 国际服实装日判定。
-     2026-10-04 改：以前是「该干员第一次出现在中坚寻访卡池」—— 那是**轮换 UP** 的日期而不是
-     转入日期（实测差 3~9 个月），且没轮到就 null；wiki.gg 没有这个字段，只能硬编码批次。 */
+  /* ⚠️ 两个字段（2026-12-20 拆分），按 lib/mid-batches.mjs 的批次表 + 国际服实装日判定：
+       · enExcludeDate = **离开【标准寻访】/【限定寻访】的日期**
+       · enClassicDate = **进入【中坚寻访】的日期**（两者不同：移出后过一段时间才入池）
+     2026-10-04 改：以前 enClassicDate 是「该干员第一次出现在中坚寻访卡池」—— 那是**轮换 UP**
+     的日期而不是转入日期（实测差 3~9 个月），且没轮到就 null；wiki.gg 没有这个字段，只能硬编码批次。 */
   const midOf = makeMidBatchResolver('en');
   const midChanged = [];
   for (const op of Object.values(cnOperators)) {
     const before = op.enClassicDate ?? null;
-    op.enClassicDate = midOf(op);
+    const mid = midOf(op);
+    op.enExcludeDate = mid?.exclude ?? null;
+    op.enClassicDate = mid?.enter ?? null;
     if (before !== op.enClassicDate) midChanged.push(`${op.scName} ${before || '—'} → ${op.enClassicDate || '—'}`);
   }
 
@@ -767,14 +771,15 @@ async function main() {
   console.log(`  干员：enName ${Object.values(cnOperators).filter((o) => o.enName).length} 个 / `
     + `enReleaseDate ${enReleaseAnchored} 个锚定为开服日 + ${enReleaseFromWiki} 个来自 wiki.gg `
     + `+ ${enReleaseFromBanner} 个来自卡池 / `
-    + `enClassicDate ${Object.values(cnOperators).filter((o) => o.enClassicDate).length} 个（批次表判定）`);
+    + `enClassicDate ${Object.values(cnOperators).filter((o) => o.enClassicDate).length} 个 / `
+    + `enExcludeDate ${Object.values(cnOperators).filter((o) => o.enExcludeDate).length} 个（批次表判定）`);
   /* 中坚批次核对（2026-10-04）：把每段名单打出来给作者过目 —— 批次表只有日期，
      「这段到底有哪些干员」靠这份输出确认；将来新增批次时同样先看这里。 */
   {
     const mid = dryRun('en', cnOperators);
     console.log('  中坚批次（按国际服实装日切段；名单也按实装日排序，首尾一眼可核对）：');
     for (const g of mid.groups) {
-      console.log(`    ${g.date || '（未转入）'}（${g.kind === 'override' ? '特例' : '批次'} ${g.from || '开服'} ~ ${g.to}）`
+      console.log(`    ${g.enter ? `入池 ${g.enter} / 移出 ${g.exclude}` : '（未转入）'}（${g.kind === 'override' ? '特例' : '批次'} ${g.from || '开服'} ~ ${g.to}）`
         + ` ${g.count} 位 · 首 ${g.first} / 末 ${g.last}`);
       if (g.names.length) console.log(`      ${g.names.join('、')}`);
     }
