@@ -52,12 +52,11 @@ HARD = ('operators.json',
 SOFT = ('banners_oth_%s.json', 'banners_custom_%s.json')
 
 # who.py --json 的字段契约（少一个就说明模型侧改了契约，宁可失败也别发残缺产物）
+# 2026-12-22 起模型侧（tools/who.py）也不再输出 last_up / last_shop：
+# 站点「上次 UP / 上次进店」改按本站卡池数据现算（见 akGachaData 的 lastUpShopBanners），
+# 这里跟着收窄契约，缺字段即失败。
 FIELDS = ('at', 'server', 'operator', 'rarity', 'op_type',
-          'last_up', 'last_shop', 'next_up', 'next_shop', 'next_cla', 'migrate')
-# **不落盘**的字段（2026-12-21 用户要求）：站点「上次 UP / 上次进店」已改按本站卡池
-# 数据现算（见 akGachaData 的 lastUpShopBanners），产物里不再需要这两项；
-# 校验仍按 FIELDS 全字段查（who.py 的命令行输出还要用），只是写进 items 前删掉。
-DROP = ('last_up', 'last_shop')
+          'next_up', 'next_shop', 'next_cla', 'migrate')
 
 
 def data_dir():
@@ -245,7 +244,7 @@ def run_server(srv, asOf, names, env):
         if lack:
             sys.exit('✗ %s：%s 的字段不全，缺 %s' %
                      (srv, rec.get('operator'), '、'.join(lack)))
-        items[rec['operator']] = {k: v for k, v in rec.items() if k not in DROP}
+        items[rec['operator']] = rec
 
     lost = [n for n in names if n not in items]
     if lost:
