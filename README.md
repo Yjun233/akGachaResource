@@ -42,7 +42,9 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/metadata.json
 #   meta  = { asOf, server, dataGeneratedAt, dataCommit, dataDirty,
 #             modelVersion, modelHash, operatorCount }
 #   items = { <scName>: { at, server, operator, rarity, op_type,
-#                         last_up, last_shop, next_up, next_shop, next_cla, migrate } }
+#                         next_up, next_shop, next_cla, migrate } }
+#   ⚠️ 2026-12-21 起产物**不再含 last_up / last_shop**：站点「上次 UP / 上次进店」
+#      改按本站卡池数据（含自定义）现算，这两项只留在 who.py 的命令行输出里
 #   时点字段是**人类可读文案**（可能带排队位次，不一定是日期）；
 #   空串 = 模型没有该项预测（站点显示「—」）
 #   站点给它的缓存版本是 ?v=<asOf>.<modelVersion>（与全站 ?v= 分开）
