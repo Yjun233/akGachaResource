@@ -67,7 +67,8 @@ FIELDS = ('at', 'server', 'operator', 'rarity', 'op_type',
 #   - `at` 只是 who.py 按 --at 推出来的基准日（传日期时恒为「YYYY-MM-DD 12:00:00」），
 #     每条都一样，产物里由 meta.asOf 统一表达就够了；
 #   - `server` / `operator` 与文件层级重复：前者看 meta.server（别名见 meta.serverName），
-#     后者就是 items 的键（键已换成 charId）。
+#     后者就是 items 的键（键已换成 charId），改名为 `charName`（简中名）落进每一条，
+#     方便不查干员表也能直接读名字。
 # 校验仍按 FIELDS 查（who.py --json 还要给 bot 用）。
 DROP = ('at', 'server', 'operator')
 
@@ -257,7 +258,10 @@ def run_server(srv, asOf, names, env):
         if lack:
             sys.exit('✗ %s：%s 的字段不全，缺 %s' %
                      (srv, rec.get('operator'), '、'.join(lack)))
-        items[rec['operator']] = {k: v for k, v in rec.items() if k not in DROP}
+        items[rec['operator']] = {
+            'charName': rec['operator'],   # 简中名（who.py 回显的 operator，原字段改个名）
+            **{k: v for k, v in rec.items() if k not in DROP},
+        }
 
     lost = [n for n in names if n not in items]
     if lost:

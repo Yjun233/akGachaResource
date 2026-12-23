@@ -41,7 +41,7 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/metadata.json
 # 干员 UP 预测（每干员一条，按服务器分文件；**模型推算，不是官方数据**）
 #   meta  = { asOf, server, serverName, dataGeneratedAt, dataCommit, dataDirty,
 #             modelVersion, modelHash, operatorCount }
-#   items = { <charId>: { rarity, op_type,
+#   items = { <charId>: { charName, rarity, op_type,
 #                         next_up, next_shop, next_cla, migrate } }
 #   ⚠️ 2026-12-21 起产物**不再含 last_up / last_shop**：站点「上次 UP / 上次进店」
 #      改按本站卡池数据（含自定义）现算，这两项只留在 who.py 的命令行输出里
@@ -49,6 +49,7 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/metadata.json
 #      预测基准日统一看 meta.asOf；也不再有 `server` / `operator`（与文件层级重复）
 #   ⚠️ 2026-12-23 起 items 的键从 scName 换成 **charId**（operators.json 的键），
 #      站点按干员表反查回 scName；顺序仍按 scName 升序（可复现）
+#      charName = 简中名（scName），不查干员表也能直接读名字
 #   meta.serverName = 该服正式名 + 常见别名（国服：国服/简中服/鹰角服；
 #      国际服：国际服/日服/韩服/英文服/全球服/悠星服；繁中服：繁中服）
 #   时点字段是**人类可读文案**（可能带排队位次，不一定是日期）；
