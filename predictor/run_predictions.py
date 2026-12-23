@@ -57,6 +57,10 @@ SOFT = ('banners_oth_%s.json', 'banners_custom_%s.json')
 # 这里跟着收窄契约，缺字段即失败。
 FIELDS = ('at', 'server', 'operator', 'rarity', 'op_type',
           'next_up', 'next_shop', 'next_cla', 'migrate')
+# **不落盘**的字段（2026-12-23 用户定）：`at` 只是 who.py 按 --at 推出来的
+# 基准日（传日期时恒为「YYYY-MM-DD 12:00:00」），每条都一样，产物里由
+# meta.asOf 统一表达就够了；校验仍按 FIELDS 查（who.py --json 还要给 bot 用）。
+DROP = ('at',)
 
 
 def data_dir():
@@ -244,7 +248,7 @@ def run_server(srv, asOf, names, env):
         if lack:
             sys.exit('✗ %s：%s 的字段不全，缺 %s' %
                      (srv, rec.get('operator'), '、'.join(lack)))
-        items[rec['operator']] = rec
+        items[rec['operator']] = {k: v for k, v in rec.items() if k not in DROP}
 
     lost = [n for n in names if n not in items]
     if lost:
