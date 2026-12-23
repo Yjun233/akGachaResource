@@ -49,8 +49,8 @@
   },
   "predictions": {
     "asOf": "2026-12-24",
-    "modelVersion": "2026.12.23",
-    "modelCommit": "51355ed"
+    "modelVersion": "2026.12.24",
+    "modelCommit": "e993fc8"
   },
   "defaultServer": "sc",
   "servers": [
