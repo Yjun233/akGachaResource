@@ -35,12 +35,14 @@ https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_cla_tc.jso
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/banners_oth_tc.json   # 繁中服 · 其他寻访
 
 # 元信息（生成时间、服务器列表、各服卡池数；中坚 / 其他寻访 / 网站自定义的更新日；
-#   以及 predictions 的版本信息 asOf / modelVersion / modelHash）
+#   以及 predictions 的版本信息 asOf / modelVersion / modelCommit）
 https://cdn.jsdelivr.net/gh/Yjun233/akGachaResource@main/data/metadata.json
 
 # 干员 UP 预测（每干员一条，按服务器分文件；**模型推算，不是官方数据**）
-#   meta  = { asOf, server, serverName, dataGeneratedAt, dataCommit, dataDirty,
-#             modelVersion, modelHash, operatorCount }
+#   meta  = { asOf, server, serverName, modelVersion, modelCommit, dataCommit }
+#   ⚠️ 2026-12-23 简化：去掉 dataGeneratedAt / dataDirty / modelHash / operatorCount
+#      （模型仓已有 git ⇒ modelHash 换成 modelCommit；operatorCount = items 条数）
+#      modelCommit = 模型仓 git 短哈希（打包的脚本有未提交改动时带 -dirty）
 #   items = { <charId>: { charName, rarity, op_type,
 #                         next_up, next_shop, next_cla, migrate } }
 #   ⚠️ 2026-12-21 起产物**不再含 last_up / last_shop**：站点「上次 UP / 上次进店」
@@ -151,7 +153,7 @@ npm run build:avatars    # 补齐头像 → avatars/（只拉缺失的），并�
 
 # 干员 UP 预测（纯 Python，只用标准库；模型在 predictor/）
 python predictor/run_predictions.py                 # 三服全跑 → data/predictions_<srv>.json
-                                                    #   + metadata.predictions（asOf / modelVersion / modelHash）
+                                                    #   + metadata.predictions（asOf / modelVersion / modelCommit）
 python predictor/run_predictions.py --servers sc    # 只跑一个服（排查用）
 python predictor/run_predictions.py --at 2026-12-18 # 指定基准日（默认今天，北京时间）
 #   默认读本仓库 data/，可用 ARK_DATA_DIR 指向别处；只读数据、不复制

@@ -1084,9 +1084,9 @@ def _rerun(n, at):
     if act not in names:
         return ('queued', None, 0)
     rank = names.index(act) + 1
-    if rank > 1:
-        return ('queued', None, rank)
     import single_rerun_window as RW
+    if rank > 1:
+        return ('queued', RW.activity_est(act, st), rank)
     _, info = RW.blocked_at(at, state=st)
     a, b = _dd(info['est_from']), _dd(info['est_to'])
     return ('head', a + datetime.timedelta(days=(b - a).days // 2), 1)
@@ -2005,7 +2005,19 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
             return '等 %s的复刻池' % _mspan(r0, r1)
     tail = ''
     if rk == 'queued' and rrank:
-        tail = '（复刻池排在队列第 %d 位，短期不会）' % rrank
+        if rd and win:
+            _r0 = max(rd - datetime.timedelta(days=28), atd)
+            _r1 = max(rd + datetime.timedelta(days=28), atd)
+            _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
+            if _u1 <= _r0:
+                pass
+            elif _u0 >= _r0:
+                return '等 %s的复刻池（比常规 UP 更早）' % _mspan(_r0, _r1)
+            else:
+                return '%s要么 %s左右常规 UP；要么一直等到 %s左右的复刻池' % (
+                    '下次预计' if lead else '预计', _mspan(_u0, _u1), _mspan(_r0, _r1))
+        if not tail:
+            tail = '（复刻池排在队列第 %d 位，短期不会）' % rrank
 
     if not last:
         fg = _first_gaps(fam, r, 'up', atd) if c is not None else []

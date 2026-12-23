@@ -25,7 +25,7 @@ export const META_KEYS = [
   'oth',               // 其他寻访（联动 / 跨年欢庆）的元信息 —— 同样由 fetch-gamedata.mjs 维护
   'custom',            // 网站自定义卡池的元信息 —— 由 fetch-custom-banners.mjs 维护（2026-12-17 加），
                        //   各抓取脚本一律原样沿用（和 cla / oth 同一个坑）
-  'predictions',       // 干员 UP 预测的版本信息（asOf / modelVersion / modelHash）—— 由
+  'predictions',       // 干员 UP 预测的版本信息（asOf / modelVersion / modelCommit）—— 由
                        //   predictor/run_predictions.py 维护（2026-12-18 加），各抓取脚本同样
                        //   一律原样沿用；站点把它拼进数据 URL 的缓存版本串（`?v=`）
   'defaultServer',

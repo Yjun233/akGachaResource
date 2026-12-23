@@ -192,6 +192,67 @@ def _live_roster(target, span_days=14):
     return out
 
 
+def _est_core(first, nm, gaps, n=N_GAP, legacy=None):
+    """单六活动的预计复刻日（点估 + 区间），按当前服口径。
+
+    原先是 `blocked_at()` 里内联的一段；2026-12-22（v2.3.65）抽出来，让
+    `activity_est()`（队内非队首活动的估日，who 的队列复刻文案要用）与队首
+    共用**同一份**估法，避免两处各写一遍。
+    """
+    if legacy or (srv.CODE == 'sc' and RERUN_EST != 'point'):
+        if not gaps:
+            return dict(reason='无历史复刻间隔')
+        lo, hi = min(gaps), max(gaps)
+        return dict(est_from=first + datetime.timedelta(days=lo),
+                    est_to=first + datetime.timedelta(days=hi),
+                    lo=lo, hi=hi,
+                    method='legacy(本服间隔)' if legacy else 'sc(本服间隔区间)')
+    if srv.CODE == 'sc':
+        if not gaps:
+            return dict(reason='无历史复刻间隔')
+        mid = int(statistics.median(gaps))
+        return dict(est_from=first + datetime.timedelta(days=mid),
+                    est_to=first + datetime.timedelta(days=mid),
+                    lo=mid, hi=mid, method='sc(本服间隔中位)')
+    sc_re = _sc_rerun_of(nm)
+    lg = _cross_lag_stats(srv.CODE)
+    if lg is None:
+        return dict(reason='无跨服滞后数据')
+    if sc_re is None:
+        sc_gaps = _sc_gaps(n)
+        if not sc_gaps:
+            return dict(reason='SC无历史复刻间隔')
+        lo, hi = min(sc_gaps), max(sc_gaps)
+        sc_est_lo = first + datetime.timedelta(days=lo)
+        sc_est_hi = first + datetime.timedelta(days=hi)
+    else:
+        sc_est_lo = sc_est_hi = sc_re
+    sc_mid = sc_est_lo + datetime.timedelta(days=(sc_est_hi - sc_est_lo).days // 2)
+    est = sc_mid + datetime.timedelta(days=lg['mid'])
+    return dict(est_from=est, est_to=est, lo=lg['mid'], hi=lg['mid'],
+                method='sc复刻日+跨服滞后(中位)')
+
+
+def activity_est(nm, state=None, n=N_GAP):
+    """某个单六活动的预计复刻日（点估的中点）；估不出返回 None。
+
+    与 `blocked_at()` 的队首估法同源（`_est_core`）——2026-12-22 起 who 的
+    「复刻池排在队列第 N 位」不再只说位次：队内非队首也拿这个日期和 UP 窗口
+    比先后（用户看国服怒潮凛冬：「复刻池排在队列第 2 位，短期不会」但预测窗
+    2027 年 2~5 月与复刻时间 3~5 月重合了）。
+    """
+    state = state if state is not None else rerun_state()
+    x = state.get(nm)
+    if not x or not x.get('first'):
+        return None
+    gaps = gaps_recent(state, n)
+    e = _est_core(dd(x['first']), nm, gaps, n)
+    if e.get('reason'):
+        return None
+    a, b = e['est_from'], e['est_to']
+    return a + datetime.timedelta(days=(b - a).days // 2)
+
+
 def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None, pad_post=None):
     pad_pre = PAD if pad_pre is None else pad_pre
     pad_post = PAD if pad_post is None else pad_post
@@ -211,38 +272,11 @@ def blocked_at(target, state=None, pad=None, n=N_GAP, legacy=None, pad_pre=None,
     if not head:
         return set(live), dict(reason='无待复刻活动', gaps=gaps, live=sorted(live))
     first, nm, x = head
-    if legacy or (srv.CODE == 'sc' and RERUN_EST != 'point'):
-        if not gaps:
-            return set(live), dict(reason='无历史复刻间隔', gaps=gaps, live=sorted(live))
-        lo, hi = min(gaps), max(gaps)
-        est_from = first + datetime.timedelta(days=lo)
-        est_to = first + datetime.timedelta(days=hi)
-        method = 'legacy(本服间隔)' if legacy else 'sc(本服间隔区间)'
-    elif srv.CODE == 'sc':
-        if not gaps:
-            return set(live), dict(reason='无历史复刻间隔', gaps=gaps, live=sorted(live))
-        mid = int(statistics.median(gaps))
-        est_from = est_to = first + datetime.timedelta(days=mid)
-        lo = hi = mid
-        method = 'sc(本服间隔中位)'
-    else:
-        sc_re = _sc_rerun_of(nm)
-        lg = _cross_lag_stats(srv.CODE)
-        if lg is None:
-            return set(live), dict(reason='无跨服滞后数据', gaps=gaps, live=sorted(live))
-        if sc_re is None:
-            sc_gaps = _sc_gaps(n)
-            if not sc_gaps:
-                return set(live), dict(reason='SC无历史复刻间隔', gaps=gaps, live=sorted(live))
-            lo, hi = min(sc_gaps), max(sc_gaps)
-            sc_est_lo = first + datetime.timedelta(days=lo)
-            sc_est_hi = first + datetime.timedelta(days=hi)
-        else:
-            sc_est_lo = sc_est_hi = sc_re
-        sc_mid = sc_est_lo + datetime.timedelta(days=(sc_est_hi - sc_est_lo).days // 2)
-        est_from = est_to = sc_mid + datetime.timedelta(days=lg['mid'])
-        lo, hi = lg['mid'], lg['mid']
-        method = 'sc复刻日+跨服滞后(中位)'
+    _e = _est_core(first, nm, gaps, n, legacy)
+    if _e.get('reason'):
+        return set(live), dict(reason=_e['reason'], gaps=gaps, live=sorted(live))
+    est_from, est_to = _e['est_from'], _e['est_to']
+    lo, hi, method = _e['lo'], _e['hi'], _e['method']
     d0 = est_from - datetime.timedelta(days=pad_pre)
     d1 = est_to + datetime.timedelta(days=pad_post)
     inside = d0 <= target <= d1

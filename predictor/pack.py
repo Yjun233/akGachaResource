@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """把「干员 UP 预测」模型从本地工作区打包进资源仓库（predictor/）。
 
-模型是本人在 `轮换饼学/tools/` 里手工迭代的（非 git 仓库），改完再**人工复制**进
-本仓库，所以每次复制都必须留下可追溯的痕迹：
+模型是本人在 `轮换饼学/tools/` 里手工迭代的（2026-12-20 起模型仓已有 git），改完再
+**人工复制**进本仓库，所以每次复制都必须留下可追溯的痕迹：
 
     VERSION       模型版本号（**内容变了才换号**，规则见下）
-    manifest.json 逐文件 sha256 + 模型版本 + 模型哈希 + 复制时间 + 来源路径
+    manifest.json 逐文件 sha256 + 模型版本 + 模型提交 + 模型哈希 + 复制时间 + 来源路径
 
 用法：
     python predictor/pack.py                        # 从默认来源复制
@@ -36,6 +36,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tokenize
 
@@ -146,6 +147,26 @@ def next_version(old, today):
     return today
 
 
+def model_commit(src, names):
+    """来源所在 git 仓库的短哈希（2026-12-23 起模型仓已有 git）；打包的脚本若有
+    未提交改动就加 `-dirty`。来源不是 git 仓库 / 没装 git 时返回 None。"""
+    def run(*args):
+        return subprocess.run(('git', '-C') + args, capture_output=True, text=True,
+                              encoding='utf-8', errors='replace').stdout.strip()
+    try:
+        top = run(src, 'rev-parse', '--show-toplevel')
+        if not top:
+            return None
+        head = run(top, 'rev-parse', '--short', 'HEAD')
+        if not head:
+            return None
+        rels = [os.path.relpath(os.path.join(src, n), top).replace('\\', '/') for n in names]
+        st = run(top, 'status', '--porcelain', '--', *rels)
+        return head + ('-dirty' if st else '')
+    except Exception:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument('--src', default=os.environ.get('ARK_PREDICTOR_SRC') or DEFAULT_SRC)
@@ -201,8 +222,10 @@ def main():
     with open(ver_path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(ver + '\n')
 
+    mcommit = model_commit(src, names)
     mf = {
         'modelVersion': ver,
+        'modelCommit': mcommit,
         'modelHash': new_hash,
         'copiedAt': datetime.datetime.now(TZ).replace(microsecond=0).isoformat(),
         'source': src.replace('\\', '/'),
@@ -216,6 +239,7 @@ def main():
     print('✓ 已打包 %d 个脚本 → predictor/（已去注释）' % len(names))
     print('  来源：%s' % mf['source'])
     print('  版本：%s（%s）' % (ver, changed))
+    print('  模型提交：%s' % (mcommit or '-'))
     print('  模型哈希：%s' % new_hash)
     print('  复制时间：%s' % mf['copiedAt'])
 

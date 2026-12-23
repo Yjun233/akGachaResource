@@ -10,12 +10,9 @@
       "全球服",
       "悠星服"
     ],
-    "dataGeneratedAt": "2026-12-17",
-    "dataCommit": "a14f5d085a341147cbf518dcdc9c9830f750d424",
-    "dataDirty": false,
-    "modelVersion": "2026.12.22-4",
-    "modelHash": "3e5a6f1c30dc7ed7b385750146cb6e288c6ad11424e7c7da7a5520aa9ba01f2f",
-    "operatorCount": 237
+    "modelVersion": "2026.12.23",
+    "modelCommit": "51355ed",
+    "dataCommit": "f3272b7dae1e742edd61a3264b8a0261b44a63b1"
   },
   "items": {
     "char_4179_monstr": {

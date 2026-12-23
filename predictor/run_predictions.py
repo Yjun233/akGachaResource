@@ -9,7 +9,7 @@
     常量，一个进程只能算一个服（见 srv.py 顶部）。
   · CI 里跑在**数据提交之后**（先入库、再预测、预测产物单独提交）：所以 meta.dataCommit
     就是本轮真实的数据提交；预测失败也不影响当天数据入库（见 fetch-daily.yml）。
-  · 除三份产物外，还会把 `predictions: { asOf, modelVersion, modelHash }` 写进
+  · 除三份产物外，还会把 `predictions: { asOf, modelVersion, modelCommit }` 写进
     metadata.json —— 站点的缓存版本串（`?v=`）读它，模型换了版本串就变，
     避免「数据没动、只换了模型」时浏览器继续吃旧预测。
   · **限定干员照常入库**（2026-12-19 用户恢复）：他们只是没有那三条时点
@@ -102,6 +102,11 @@ def read_manifest():
         return {}
 
 
+def model_commit():
+    """模型仓的 git 提交（pack.py 写进 manifest.json 的 modelCommit，可能带 -dirty）。"""
+    return (read_manifest().get('modelCommit') or '').strip() or None
+
+
 def model_info():
     """VERSION 里的版本号 + 按当前脚本内容重算的模型哈希。
 
@@ -172,19 +177,13 @@ def data_state(ddir):
     return commit, bool(lines)
 
 
-def generated_at(srv, meta):
-    """对应服的数据 generatedAt（metadata.json：国服 generatedAt / 外服 {srv}GeneratedAt）。"""
-    key = 'generatedAt' if srv == 'sc' else '%sGeneratedAt' % srv
-    return meta.get(key)
-
-
 # metadata.json 的规范键序（与 scripts/lib/meta.mjs 的 META_KEYS 保持一致）
 META_KEYS = ('generatedAt', 'enGeneratedAt', 'tcGeneratedAt', 'cla', 'oth', 'custom',
              'predictions', 'defaultServer', 'servers', 'source', 'sourcePages',
              'operatorCount')
 
 
-def write_meta_predictions(ddir, asOf, ver, mhash):
+def write_meta_predictions(ddir, asOf, ver, mcommit):
     """把预测的版本信息写进 metadata.json 的 `predictions` 块。
 
     为什么写这里：站点（akGachaData）把 metadata.json 当**唯一的缓存版本锚**——
@@ -202,7 +201,7 @@ def write_meta_predictions(ddir, asOf, ver, mhash):
         return
     with open(p, encoding='utf-8') as f:
         meta = json.load(f)
-    block = {'asOf': asOf, 'modelVersion': ver or None, 'modelHash': mhash}
+    block = {'asOf': asOf, 'modelVersion': ver or None, 'modelCommit': mcommit}
     if meta.get('predictions') == block:
         return
     meta['predictions'] = block
@@ -303,17 +302,12 @@ def main():
     if any(n not in char_of for n in names):
         sys.exit('✗ operators.json 里有干员取不到 charId')
 
-    meta_src = {}
-    p = os.path.join(ddir, 'metadata.json')
-    if os.path.isfile(p):
-        with open(p, encoding='utf-8') as f:
-            meta_src = json.load(f)
-
     ver, mhash = model_info()
     mf = read_manifest()
     if mf.get('modelHash') and mf['modelHash'] != mhash:
         print('⚠️ 脚本内容与 manifest.json 不一致（模型被直接改过？）'
-              '——meta 仍按现场重算的哈希记录，建议重跑 pack.py')
+              '——meta.modelCommit 仍取 manifest 的值，建议重跑 pack.py')
+    mcommit = model_commit()
 
     if not os.path.isfile(os.path.join(ddir, 'overlay.json')):
         print('ℹ️ 没有 overlay.json（已官宣未入库的期次不并入历史），跳过')
@@ -342,15 +336,13 @@ def main():
     for srv, items in docs.items():
         doc = {
             'meta': {
+                # 2026-12-23 简化（用户定）：模型仓已有 git ⇒ 只留溯源必需的 6 项
                 'asOf': asOf,
                 'server': srv,
                 'serverName': list(SERVER_NAME[srv]),
-                'dataGeneratedAt': generated_at(srv, meta_src),
-                'dataCommit': commit or None,
-                'dataDirty': dirty,
                 'modelVersion': ver or None,
-                'modelHash': mhash,
-                'operatorCount': len(items),
+                'modelCommit': mcommit,
+                'dataCommit': commit or None,
             },
             'items': {char_of[n]: items[n] for n in names},   # 键 = charId，顺序仍按 scName 升序
         }
@@ -364,7 +356,7 @@ def main():
         print('✓ %s → %s（%d 条，next_up 为空 %d 条）'
               % (srv, os.path.basename(out), len(items), n_empty))
 
-    write_meta_predictions(ddir, asOf, ver, mhash)
+    write_meta_predictions(ddir, asOf, ver, mcommit)
 
 
 if __name__ == '__main__':

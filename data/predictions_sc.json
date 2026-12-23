@@ -7,12 +7,9 @@
       "简中服",
       "鹰角服"
     ],
-    "dataGeneratedAt": "2026-12-18",
-    "dataCommit": "a14f5d085a341147cbf518dcdc9c9830f750d424",
-    "dataDirty": false,
-    "modelVersion": "2026.12.22-4",
-    "modelHash": "3e5a6f1c30dc7ed7b385750146cb6e288c6ad11424e7c7da7a5520aa9ba01f2f",
-    "operatorCount": 237
+    "modelVersion": "2026.12.23",
+    "modelCommit": "51355ed",
+    "dataCommit": "f3272b7dae1e742edd61a3264b8a0261b44a63b1"
   },
   "items": {
     "char_4179_monstr": {
@@ -46,7 +43,7 @@
       "charName": "乌啾",
       "rarity": 5,
       "op_type": "标准干员",
-      "next_up": "预计 2027 年 2~5 月（复刻池排在队列第 2 位，短期不会）",
+      "next_up": "预计要么 2027 年 2~5 月左右常规 UP；要么一直等到 2027 年 3~5 月左右的复刻池",
       "next_shop": "首进队列第 16 / 22 位；预计 2027 年 10 月 ~ 2028 年 4 月",
       "next_cla": "",
       "migrate": "五星未迁入队列第 41 / 47 位，短期不会迁入"
@@ -757,7 +754,7 @@
       "charName": "怒潮凛冬",
       "rarity": 6,
       "op_type": "标准干员",
-      "next_up": "预计 2027 年 2~5 月（复刻池排在队列第 2 位，短期不会）",
+      "next_up": "预计要么 2027 年 2~5 月左右常规 UP；要么一直等到 2027 年 3~5 月左右的复刻池",
       "next_shop": "首进队列第 17 / 23 位；预计在 2028 年 10~12 月",
       "next_cla": "",
       "migrate": "六星未迁入队列第 41 / 47 位，短期不会迁入"
