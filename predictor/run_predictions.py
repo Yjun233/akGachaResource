@@ -42,6 +42,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 SERVERS = ('sc', 'en', 'tc')
+# meta.serverName：服务器的正式名 + 常见别名（2026-12-23 用户定）
+SERVER_NAME = {
+    'sc': ('国服', '简中服', '鹰角服'),
+    'en': ('国际服', '日服', '韩服', '英文服', '全球服', '悠星服'),
+    'tc': ('繁中服',),
+}
 
 # 硬性输入（按服套模板）；operators.json 三服共用
 #   banners_cla 严格说不是「崩」级的（srv.load_all 有存在性判断），但缺了会把中坚干员
@@ -57,10 +63,13 @@ SOFT = ('banners_oth_%s.json', 'banners_custom_%s.json')
 # 这里跟着收窄契约，缺字段即失败。
 FIELDS = ('at', 'server', 'operator', 'rarity', 'op_type',
           'next_up', 'next_shop', 'next_cla', 'migrate')
-# **不落盘**的字段（2026-12-23 用户定）：`at` 只是 who.py 按 --at 推出来的
-# 基准日（传日期时恒为「YYYY-MM-DD 12:00:00」），每条都一样，产物里由
-# meta.asOf 统一表达就够了；校验仍按 FIELDS 查（who.py --json 还要给 bot 用）。
-DROP = ('at',)
+# **不落盘**的字段（2026-12-23 用户定）：
+#   - `at` 只是 who.py 按 --at 推出来的基准日（传日期时恒为「YYYY-MM-DD 12:00:00」），
+#     每条都一样，产物里由 meta.asOf 统一表达就够了；
+#   - `server` / `operator` 与文件层级重复：前者看 meta.server（别名见 meta.serverName），
+#     后者就是 items 的键（键已换成 charId）。
+# 校验仍按 FIELDS 查（who.py --json 还要给 bot 用）。
+DROP = ('at', 'server', 'operator')
 
 
 def data_dir():
@@ -280,6 +289,15 @@ def main():
     names = sorted(v['scName'] for v in ops.values() if v.get('scName'))
     if not names:
         sys.exit('✗ operators.json 里没有任何 scName')
+    # scName → charId（operators.json 以 charId 为键）—— items 的键改用 charId，
+    # 比 scName 稳定（国服改名/特殊字符都不怕）；站点靠干员表把 charId 反查回 scName。
+    char_of = {}
+    for cid, v in ops.items():
+        sn = v.get('scName')
+        if sn:
+            char_of[sn] = v.get('charId') or cid
+    if any(n not in char_of for n in names):
+        sys.exit('✗ operators.json 里有干员取不到 charId')
 
     meta_src = {}
     p = os.path.join(ddir, 'metadata.json')
@@ -322,6 +340,7 @@ def main():
             'meta': {
                 'asOf': asOf,
                 'server': srv,
+                'serverName': list(SERVER_NAME[srv]),
                 'dataGeneratedAt': generated_at(srv, meta_src),
                 'dataCommit': commit or None,
                 'dataDirty': dirty,
@@ -329,7 +348,7 @@ def main():
                 'modelHash': mhash,
                 'operatorCount': len(items),
             },
-            'items': {n: items[n] for n in names},   # 固定按 scName 升序
+            'items': {char_of[n]: items[n] for n in names},   # 键 = charId，顺序仍按 scName 升序
         }
         out = os.path.join(ddir, 'predictions_%s.json' % srv)
         with open(out, 'w', encoding='utf-8', newline='\n') as f:
