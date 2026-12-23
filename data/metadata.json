@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-18",
   "enGeneratedAt": "2026-12-17",
-  "tcGeneratedAt": "2026-12-11",
+  "tcGeneratedAt": "2026-12-24",
   "cla": {
     "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
     "sc": {
@@ -43,8 +43,8 @@
       "count": 3
     },
     "tc": {
-      "generatedAt": "2026-12-23",
-      "count": 2
+      "generatedAt": "2026-12-24",
+      "count": 1
     }
   },
   "predictions": {
@@ -74,9 +74,9 @@
       "id": "tc",
       "label": "繁中服",
       "available": true,
-      "bannerCount": 312,
+      "bannerCount": 313,
       "earliestBanner": "2020-06-29",
-      "latestBanner": "2026-12-15"
+      "latestBanner": "2026-12-29"
     }
   ],
   "source": "https://prts.wiki",

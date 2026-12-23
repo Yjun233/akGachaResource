@@ -13487,5 +13487,49 @@
         "isShop": false
       }
     ]
+  },
+  "20261229_double_0171": {
+    "scName": "常驻标准寻访171",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-29",
+    "endDate": "2027-01-12",
+    "upOperators": [
+      {
+        "scCharName": "莱伊",
+        "charId": "char_4117_ray",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "逻各斯",
+        "charId": "char_4133_logos",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "波卜",
+        "charId": "char_487_bobb",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "雪猎",
+        "charId": "char_4211_snhunt",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }
