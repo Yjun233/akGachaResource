@@ -1,5 +1,51 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-23",
   "source": "金山文档·自定义卡池（AirScript 云端读取）",
-  "banners": {}
+  "banners": {
+    "20261231_double_custom_w0201": {
+      "scName": "自定义_常驻标准寻访201",
+      "enName": null,
+      "type": "double",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-14",
+      "upOperators": [
+        {
+          "scCharName": "赫德雷",
+          "charId": "char_4088_hodrer",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "白铁",
+          "charId": "char_4072_ironmn",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "特克诺",
+          "charId": "char_4164_tecno",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "折桠",
+          "charId": "char_4207_branch",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "风絮",
+          "charId": "char_4222_taraxa",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "custom": true
+    }
+  }
 }

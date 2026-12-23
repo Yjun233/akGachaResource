@@ -1,5 +1,96 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-23",
   "source": "金山文档·自定义卡池（AirScript 云端读取）",
-  "banners": {}
+  "banners": {
+    "20261224_classic_custom_w0059": {
+      "scName": "自定义_常驻中坚寻访59",
+      "enName": null,
+      "type": "classic",
+      "startDate": "2026-12-24",
+      "endDate": "2027-01-07",
+      "upOperators": [
+        {
+          "scCharName": "赫拉格",
+          "charId": "char_188_helage",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "傀影",
+          "charId": "char_250_phatom",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "乌有",
+          "charId": "char_455_nothin",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "拉普兰德",
+          "charId": "char_140_whitew",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "食铁兽",
+          "charId": "char_241_panda",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "custom": true
+    },
+    "20261229_double_custom_w0171": {
+      "scName": "自定义_常驻标准寻访171",
+      "enName": null,
+      "type": "double",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-12",
+      "upOperators": [
+        {
+          "scCharName": "莱伊",
+          "charId": "char_4117_ray",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "逻各斯",
+          "charId": "char_4133_logos",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "温米",
+          "charId": "char_4081_warmy",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "波卜",
+          "charId": "char_487_bobb",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "雪猎",
+          "charId": "char_4211_snhunt",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "custom": true
+    }
+  }
 }

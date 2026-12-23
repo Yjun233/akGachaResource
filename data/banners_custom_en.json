@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-23",
   "source": "金山文档·自定义卡池（AirScript 云端读取）",
   "banners": {
-    "20261226_single_custom_wr0002": {
+    "20261226_single_custom_wr0007": {
       "scName": "自定义_永不落幕·复刻",
       "enName": null,
       "type": "single",
@@ -22,10 +22,107 @@
           "rarity": 5,
           "isLimited": false,
           "isShop": false
+        },
+        {
+          "scCharName": "钼铅",
+          "charId": "char_4171_wulfen",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
         }
       ],
       "rerunKind": "复刻",
       "canRerun": false,
+      "custom": true
+    },
+    "20261229_classic_custom_w0068": {
+      "scName": "自定义_常驻中坚寻访68",
+      "enName": null,
+      "type": "classic",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-12",
+      "upOperators": [
+        {
+          "scCharName": "赫拉格",
+          "charId": "char_188_helage",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "泥岩",
+          "charId": "char_311_mudrok",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "安哲拉",
+          "charId": "char_218_cuttle",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "白面鸮",
+          "charId": "char_128_plosis",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "真理",
+          "charId": "char_195_glassb",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "custom": true
+    },
+    "20270101_double_custom_w0183": {
+      "scName": "自定义_常驻标准寻访183",
+      "enName": null,
+      "type": "double",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-15",
+      "upOperators": [
+        {
+          "scCharName": "焰影苇草",
+          "charId": "char_1020_reed2",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "缇缇",
+          "charId": "char_4056_titi",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "渡桥",
+          "charId": "char_4147_mitm",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "洋灰",
+          "charId": "char_464_cement",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "诺威尔",
+          "charId": "char_4173_nowell",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
       "custom": true
     }
   }
