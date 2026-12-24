@@ -29,6 +29,9 @@ import srv
 
 D = srv.D
 
+STD_COOL = ('double', 'joint', 'stdfes', 'single',
+            'limspr', 'limcel', 'limsum', 'five', 'mainfes')
+
 
 def dd(s):
     return datetime.date.fromisoformat(s)

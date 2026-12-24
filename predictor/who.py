@@ -117,8 +117,7 @@ POOL_SHORT = {
     'limspr': '限定池', 'limcel': '限定池', 'limsum': '限定池',
 }
 NUMED = ('double', 'classic', 'clafes', 'joint', 'stdfes', 'mainfes')
-STD_POOLS = ('double', 'joint', 'stdfes', 'single', 'limspr', 'limcel',
-             'limsum', 'five', 'mainfes')
+STD_POOLS = P.STD_COOL
 
 WIN_PAD = 14
 
@@ -574,6 +573,31 @@ def _first_rhythm(at):
     out = (cur, dlast, dict(tab))
     _RHYTHM[at] = out
     return out
+
+
+_FIRSTUP_Q = {}
+_FIRSTUP_H = {}
+
+
+def _std_firstup_queue(r, atd):
+    """标准寻访组「首次 UP 队列」→ [name, ...]（按实装日升序，第 1 位＝队首）。
+
+    口径与 `ops_base.History.firstup_queue()` 完全同一份（v2.3.68 起 who 用它）：
+      · 从未在标准寻访组以 UP 身份露过面（实装那期不算，`COOL = STD_POOLS`）；
+      · 已实装、未限定、未离开标准池（`ExcludeDate`）；
+      · 实装 ≤ 700 天（活跃窗口）。
+    ⚠️ v2.3.68 之前 `_txt_up_core` 拿的是 `cla.m.firstup_queue(r)`：
+      ① 那是 `History('classic')`，只认 classic 池 ⇒ 队列里全是中坚干员，标准池新人根本不在；
+      ② 返回值是 `(实装日, name)` 元组，`n in q` 拿字符串比元组 **恒 False** ⇒ `pos` 永远是 None，
+         「队列第 k / N 位」这句从没输出过（仅 2026-12-20 前后短暂存在）。两处一起修。
+    """
+    key = (r, atd)
+    if key not in _FIRSTUP_Q:
+        h = _FIRSTUP_H.get(atd)
+        if h is None:
+            h = _FIRSTUP_H[atd] = P.History('double', P.STD_COOL)
+        _FIRSTUP_Q[key] = [n for _d, n in h.firstup_queue(r, atd)]
+    return _FIRSTUP_Q[key]
 
 
 def _shop_head(at, r=6):
@@ -2128,6 +2152,30 @@ def _cla_shop_win_mig(n, r, at, atd, c_mig, fallback=None):
     return fallback
 
 
+def _rerun_fork(u0, u1, r0, r1, lead):
+    """常规 UP 窗 `[u0, u1]` 与复刻窗 `[r0, r1]` 比先后 → 文案（v2.3.70 收成一处）。
+
+    队首（`rk=='head'`）与队内非队首（`rk=='queued'`）原本各写一遍同一个三档判断，
+    2026-12-25 用户看国服怒潮凛冬：「预计要么 2027 年 2~5 月左右常规 UP；要么一直等到
+    2027 年 3~5 月左右的复刻池」——「2~5 月」的后半截（3~5 月）与复刻窗重叠，等于既说
+    「要么复刻池」又把复刻池期间写进「常规 UP」的可能月份，自相矛盾。
+
+    病根：交叠档只拿 `u0` 与 `r0` 比（`u0 < r0 ≤ u1`），却把**整个** `[u0, u1]` 打印出来；
+    而「要么…要么…」的语义是「UP 赶在复刻之前发生」⇒ 条件 UP 窗应是 `[u0, min(u1, r0)]`。
+    实测（三服 141 个已复刻单六的本体对）：`[-28, 0)` 天（复刻前一个月内）double 露面
+    **0/141**；提前 29~58 天才有 6/141（SC 5、EN 0、TC 1）⇒ 截到 `r0`（复刻窗起点）
+    而不再往 `r0` 之前多截（`RERUN_PAD_PRE=58` 是预测侧拦截用的宽保险，偏保守，不用来裁文案）。
+
+    返回 None 表示 `u1 ≤ r0`（常规 UP 更早，调用方保持原结论/原注记）。
+    """
+    if u1 <= r0:
+        return None
+    if u0 >= r0:
+        return '等 %s的复刻池（比常规 UP 更早）' % _mspan(r0, r1)
+    return '%s要么 %s左右常规 UP；要么一直等到 %s左右的复刻池' % (
+        '下次预计' if lead else '预计', _mspan(u0, r0), _mspan(r0, r1))
+
+
 def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
     """下次 UP 的文案（core：只算给定池口径）。
 
@@ -2160,14 +2208,9 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
         r0 = max(rd - datetime.timedelta(days=28), atd)
         r1 = max(rd + datetime.timedelta(days=28), atd)
         if win:
-            u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
-            if u1 <= r0:
-                pass
-            elif u0 >= r0:
-                return '等 %s的复刻池（比常规 UP 更早）' % _mspan(r0, r1)
-            else:
-                return '%s要么 %s左右常规 UP；要么一直等到 %s左右的复刻池' % (
-                    '下次预计' if lead else '预计', _mspan(u0, u1), _mspan(r0, r1))
+            _t = _rerun_fork(_plus(atd, win[0]), _plus(atd, win[2]), r0, r1, lead)
+            if _t is not None:
+                return _t
         else:
             return '等 %s的复刻池' % _mspan(r0, r1)
     tail = ''
@@ -2175,14 +2218,9 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
         if rd and win:
             _r0 = max(rd - datetime.timedelta(days=28), atd)
             _r1 = max(rd + datetime.timedelta(days=28), atd)
-            _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
-            if _u1 <= _r0:
-                pass
-            elif _u0 >= _r0:
-                return '等 %s的复刻池（比常规 UP 更早）' % _mspan(_r0, _r1)
-            else:
-                return '%s要么 %s左右常规 UP；要么一直等到 %s左右的复刻池' % (
-                    '下次预计' if lead else '预计', _mspan(_u0, _u1), _mspan(_r0, _r1))
+            _t = _rerun_fork(_plus(atd, win[0]), _plus(atd, win[2]), _r0, _r1, lead)
+            if _t is not None:
+                return _t
         if not tail:
             tail = '（复刻池排在队列第 %d 位，短期不会）' % rrank
 
@@ -2198,10 +2236,10 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
                 hint = '根据历史规律，预计在 %s会有一次' % _tail_range_txt(atd, tmx)
             elif not tn:
                 hint = '已超历史上所有首次 UP 的等待纪录（最长 %d 天），只能等下一轮' % fg[-1]
-        try:
-            q = cla.m.firstup_queue(r)
-        except Exception:
+        if fam == 'cla' and _is_cla_now(n, atd):
             q = []
+        else:
+            q = _std_firstup_queue(r, atd)
         pos = (q.index(n) + 1) if n in q else None
         _noup = '迁入中坚后尚未 UP' if (fam == 'cla' and _is_cla_now(n, atd)) else '尚未首次 UP'
         if fam == 'cla' and _is_cla_now(n, atd) and c is not None:
@@ -2225,8 +2263,9 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
                         return ('迁入中坚后尚未 UP，%s%s'
                                 % (_shop_or_txt(_wotxt, _wshtxt, '陪跑', '直接进店'), mig))
         if pos:
-            return '%s，队列第 %d / %d 位；%s%s' % (
-                _noup, pos, len(q), ('预计 %s' % fwhen) if fwhen else (hint or '无可靠时间'), mig)
+            _qpre = ('首次 UP 队首；' if pos == 1 else
+                     '首次 UP 队列第 %d / %d 位；' % (pos, len(q)))
+            return _qpre + ('预计 %s' % fwhen if fwhen else (hint or '无可靠时间')) + mig
         if fwhen:
             if fam == 'cla' and _is_cla_now(n, atd):
                 return '迁入中坚后尚未 UP，预计 %s%s' % (fwhen, mig)
@@ -2641,7 +2680,12 @@ def main():
             op_type='中坚干员' if in_cla else ('限定干员' if lim else '标准干员'),
         )
         if lim:
-            rec['next_up'] = ''
+            if 'up' in WANT:
+                _fh = _future_hit(n, AT)
+                rec['next_up'] = ('已官宣在 %s UP' % _fmt_rec(_fh[0], _fh[1]) if _fh
+                                  else (_not_yet(n, _vis(AT)) or ''))
+            else:
+                rec['next_up'] = ''
             rec['next_shop'] = ''
             rec['next_cla'] = ''
             rec['migrate'] = ''
