@@ -1,6 +1,6 @@
 {
   "meta": {
-    "asOf": "2026-12-24",
+    "asOf": "2026-12-25",
     "server": "en",
     "serverName": [
       "国际服",
@@ -12,7 +12,7 @@
     ],
     "modelVersion": "2026.12.24",
     "modelCommit": "e993fc8",
-    "dataCommit": "a14d5fe577916549ae29aed95daa5050bcca8abd"
+    "dataCommit": "0b28abadc7a8df3c9a3670c6fb8db97cb3e2d362"
   },
   "items": {
     "char_4179_monstr": {
@@ -146,7 +146,7 @@
       "rarity": 5,
       "op_type": "标准干员",
       "next_up": "实装后未 UP 过，预计 2027 年 3~5 月",
-      "next_shop": "首进队列第 21 / 21 位；预计 2027 年 11 月 ~ 2028 年 10 月",
+      "next_shop": "首进队列第 21 / 21 位；预计 2027 年 12 月 ~ 2028 年 10 月",
       "next_cla": "",
       "migrate": "五星未迁入队列第 43 / 47 位，短期不会迁入"
     },
