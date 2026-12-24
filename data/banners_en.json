@@ -14047,5 +14047,37 @@
         "isShop": false
       }
     ]
+  },
+  "20261226_single_du": {
+    "scName": "永不落幕·复刻",
+    "enName": "Dithyramb Unending",
+    "type": "single",
+    "startDate": "2026-12-26",
+    "endDate": "2027-01-09",
+    "upOperators": [
+      {
+        "scCharName": "酒神",
+        "charId": "char_1042_phatm2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "蒂比",
+        "charId": "char_4191_tippi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "钼铅",
+        "charId": "char_4171_wulfen",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "rerunKind": "复刻",
+    "canRerun": false
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-24",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -3715,6 +3715,22 @@
       ]
     },
     {
+      "scCharName": "逻各斯",
+      "charId": "char_4133_logos",
+      "skinIndex": 2,
+      "name": "Under Wings of Shadow",
+      "jpName": "栖玄羽",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-06",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
       "scCharName": "遥",
       "charId": "char_4202_haruka",
       "skinIndex": 1,
@@ -3933,6 +3949,22 @@
           "kind": "首发",
           "start": "2025-11-13",
           "end": "2025-11-27",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "阿斯卡纶",
+      "charId": "char_4132_ascln",
+      "skinIndex": 2,
+      "name": "Upon Pavilions of Jade",
+      "jpName": "駐玉台",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-06",
           "note": "",
           "longTime": false
         }

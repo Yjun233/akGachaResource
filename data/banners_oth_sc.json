@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11",
-  "dataVersion": "Stream://torappu-data/v080/rel80.0\nChange:130334 on 2026/12/04\nVersionControl:80.2.0",
+  "generatedAt": "2026-12-24",
+  "dataVersion": "Stream://torappu-data/v080/rel80.0\nChange:130719 on 2026/12/08\nVersionControl:80.4.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20210309_collab_0001": {
@@ -133,6 +133,14 @@
       "scName": "跨年欢庆·希冀",
       "enName": null
     },
+    "20270101_stdnew_0006": {
+      "type": "stdnew",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-15",
+      "upOperators": [],
+      "scName": "跨年欢庆·同心",
+      "enName": null
+    },
     "20231228_clanew_0001": {
       "type": "clanew",
       "startDate": "2023-12-28",
@@ -155,6 +163,14 @@
       "endDate": "2026-01-08",
       "upOperators": [],
       "scName": "跨年欢庆·中坚3",
+      "enName": null
+    },
+    "20261224_clanew_0004": {
+      "type": "clanew",
+      "startDate": "2026-12-24",
+      "endDate": "2027-01-07",
+      "upOperators": [],
+      "scName": "跨年欢庆·中坚4",
       "enName": null
     }
   }

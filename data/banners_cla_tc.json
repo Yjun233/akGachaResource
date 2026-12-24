@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.8.0",
+  "generatedAt": "2026-12-24",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.12.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20240222_classic_0001": {
@@ -2553,6 +2553,94 @@
         }
       ],
       "scName": "常驻中坚寻访58",
+      "enName": null
+    },
+    "20261224_classic_0059": {
+      "type": "classic",
+      "startDate": "2026-12-24",
+      "endDate": "2027-01-07",
+      "upOperators": [
+        {
+          "scCharName": "赫拉格",
+          "charId": "char_188_helage",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "傀影",
+          "charId": "char_250_phatom",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "乌有",
+          "charId": "char_455_nothin",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "拉普兰德",
+          "charId": "char_140_whitew",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "食铁兽",
+          "charId": "char_241_panda",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访59",
+      "enName": null
+    },
+    "20270107_classic_0060": {
+      "type": "classic",
+      "startDate": "2027-01-07",
+      "endDate": "2027-01-21",
+      "upOperators": [
+        {
+          "scCharName": "焰尾",
+          "charId": "char_420_flamtl",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "泥岩",
+          "charId": "char_311_mudrok",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "芙兰卡",
+          "charId": "char_106_franka",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "守林人",
+          "charId": "char_158_milu",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "初雪",
+          "charId": "char_174_slbell",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访60",
       "enName": null
     },
     "20240404_clafes_0001": {

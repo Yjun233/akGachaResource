@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-24",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "skins": [
     {
@@ -3453,6 +3453,21 @@
       ]
     },
     {
+      "scCharName": "逻各斯",
+      "charId": "char_4133_logos",
+      "skinIndex": 2,
+      "name": "棲玄羽",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-06",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
       "scCharName": "遥",
       "charId": "char_4202_haruka",
       "skinIndex": 1,
@@ -3657,6 +3672,21 @@
           "kind": "首发",
           "start": "2025-12-29",
           "end": "2026-01-12",
+          "note": "",
+          "longTime": false
+        }
+      ]
+    },
+    {
+      "scCharName": "阿斯卡纶",
+      "charId": "char_4132_ascln",
+      "skinIndex": 2,
+      "name": "駐玉台",
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-06",
           "note": "",
           "longTime": false
         }

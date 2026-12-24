@@ -1,51 +1,5 @@
 {
   "generatedAt": "2026-12-24",
   "source": "金山文档·自定义卡池（AirScript 云端读取）",
-  "banners": {
-    "20261224_classic_custom_w0059": {
-      "scName": "自定义_常驻中坚寻访59",
-      "enName": null,
-      "type": "classic",
-      "startDate": "2026-12-24",
-      "endDate": "2027-01-07",
-      "upOperators": [
-        {
-          "scCharName": "赫拉格",
-          "charId": "char_188_helage",
-          "rarity": 6,
-          "isLimited": false,
-          "isShop": true
-        },
-        {
-          "scCharName": "傀影",
-          "charId": "char_250_phatom",
-          "rarity": 6,
-          "isLimited": false,
-          "isShop": false
-        },
-        {
-          "scCharName": "乌有",
-          "charId": "char_455_nothin",
-          "rarity": 5,
-          "isLimited": false,
-          "isShop": true
-        },
-        {
-          "scCharName": "拉普兰德",
-          "charId": "char_140_whitew",
-          "rarity": 5,
-          "isLimited": false,
-          "isShop": false
-        },
-        {
-          "scCharName": "食铁兽",
-          "charId": "char_241_panda",
-          "rarity": 5,
-          "isLimited": false,
-          "isShop": false
-        }
-      ],
-      "custom": true
-    }
-  }
+  "banners": {}
 }

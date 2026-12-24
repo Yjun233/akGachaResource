@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.10.0",
+  "generatedAt": "2026-12-24",
+  "dataVersion": "Stream:\nChange:\nVersionControl:52.12.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20210909_collab_0001": {
@@ -71,6 +71,16 @@
       "rerunKind": "首发",
       "canRerun": false,
       "scName": "幽境狩人",
+      "enName": null
+    },
+    "20261229_collab_0008": {
+      "type": "collab",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-12",
+      "upOperators": [],
+      "rerunKind": "复刻",
+      "canRerun": false,
+      "scName": "砺火成锋·复刻",
       "enName": null
     },
     "20221013_stdnew_0001": {

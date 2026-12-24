@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02",
-  "dataVersion": "Stream:\nChange:\nVersionControl:52.10.0",
+  "generatedAt": "2026-12-24",
+  "dataVersion": "Stream:\nChange:\nVersionControl:53.2.0",
   "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
   "banners": {
     "20231024_classic_0001": {
@@ -2949,6 +2949,50 @@
         }
       ],
       "scName": "常驻中坚寻访67",
+      "enName": null
+    },
+    "20261229_classic_0068": {
+      "type": "classic",
+      "startDate": "2026-12-29",
+      "endDate": "2027-01-12",
+      "upOperators": [
+        {
+          "scCharName": "赫拉格",
+          "charId": "char_188_helage",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "泥岩",
+          "charId": "char_311_mudrok",
+          "rarity": 6,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "安哲拉",
+          "charId": "char_218_cuttle",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": true
+        },
+        {
+          "scCharName": "白面鸮",
+          "charId": "char_128_plosis",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        },
+        {
+          "scCharName": "真理",
+          "charId": "char_195_glassb",
+          "rarity": 5,
+          "isLimited": false,
+          "isShop": false
+        }
+      ],
+      "scName": "常驻中坚寻访68",
       "enName": null
     },
     "20231205_clafes_0001": {

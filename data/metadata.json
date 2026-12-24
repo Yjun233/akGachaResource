@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-18",
-  "enGeneratedAt": "2026-12-17",
+  "enGeneratedAt": "2026-12-24",
   "tcGeneratedAt": "2026-12-24",
   "cla": {
     "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
@@ -9,27 +9,27 @@
       "count": 94
     },
     "en": {
-      "generatedAt": "2026-12-02",
-      "count": 80
+      "generatedAt": "2026-12-24",
+      "count": 81
     },
     "tc": {
-      "generatedAt": "2026-12-11",
-      "count": 71
+      "generatedAt": "2026-12-24",
+      "count": 73
     }
   },
   "oth": {
     "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
     "sc": {
-      "generatedAt": "2026-12-11",
-      "count": 17
+      "generatedAt": "2026-12-24",
+      "count": 19
     },
     "en": {
       "generatedAt": "2026-12-11",
       "count": 16
     },
     "tc": {
-      "generatedAt": "2026-12-17",
-      "count": 15
+      "generatedAt": "2026-12-24",
+      "count": 16
     }
   },
   "custom": {
@@ -39,12 +39,12 @@
       "count": 1
     },
     "en": {
-      "generatedAt": "2026-12-23",
-      "count": 3
+      "generatedAt": "2026-12-24",
+      "count": 1
     },
     "tc": {
       "generatedAt": "2026-12-24",
-      "count": 1
+      "count": 0
     }
   },
   "predictions": {
@@ -66,9 +66,9 @@
       "id": "en",
       "label": "国际服",
       "available": true,
-      "bannerCount": 325,
+      "bannerCount": 326,
       "earliestBanner": "2020-01-16",
-      "latestBanner": "2026-12-18"
+      "latestBanner": "2026-12-26"
     },
     {
       "id": "tc",
