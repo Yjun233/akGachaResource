@@ -1082,10 +1082,17 @@ def _txt_first_rhythm(n, at, c):
 
 
 def _next_period_start(at):
-    """标准轮换池「下一期」开启日：取库里最后的 double 池开始日，每 14 天往后推到 at 之后。"""
+    """标准轮换池「下一期」开启日：取库里**不晚于 at** 的最后一个 double 池开始日，再每 14 天推到 at 之后。
+
+    ⚠️ v2.3.74 修：原写法取 `max(全部 double 池)`（含 at 之后才开的那些），在**历史时点**
+    （回测 `--at 2025-01-01`）上会把「下一期」锚成 2027 年，首进队列窗口整体跑到两年后
+    （烛煌那类 pos≤3 的回测命中因此掉到 26%）。实盘（at 在最新之后）两种写法结果相同，
+    所以此前没暴露。这里按 `at` 截止取，与其余分布一律「只用 at 之前记录」同口径。
+    """
     at = _d(at)
     ds = [_dd(v['startDate']) for v in _banners().values()
-          if isinstance(v, dict) and v.get('type') == 'double' and v.get('startDate')]
+          if isinstance(v, dict) and v.get('type') == 'double' and v.get('startDate')
+          and _dd(v['startDate']) <= at]
     if not ds:
         return at + datetime.timedelta(days=7)
     d = max(ds)
@@ -1945,6 +1952,15 @@ def _brief_up(txt, word='普通 UP'):
     m = re.match(r'^(?:预计)?要么 (.*?)(?:普通 UP|陪跑)；要么 (.*?)(直接)?进店$', t)
     if m:
         return '在 %s%s，或者在 %s%s进店' % (m.group(1), word, m.group(2), m.group(3) or '')
+    m = re.match(r'^(?:预计)?要么 (.*?)(?:普通 UP|陪跑)；要么 (.*?)(?:直接)?首次进店$', t)
+    if m:
+        return '在 %s%s，或者在 %s进店' % (m.group(1), word, m.group(2))
+    m = re.match(r'^(?:预计)? (.*?)（大概率为(?:直接)?首次进店）$', t)
+    if m:
+        return '在 %s进店' % m.group(1)
+    m = re.match(r'^(?:预计)? (.*?)会有一次露面，是(?:普通 UP|陪跑) ?还是(?:直接)?首次进店不好说$', t)
+    if m:
+        return '在 %s%s或进店都有可能' % (m.group(1), word)
     m = re.match(r'^预计 (.*?)会有一次露面，是(?:普通 UP|陪跑) ?还是(直接)?进店不好说$', t)
     if m:
         return '在 %s%s或%s进店都有可能' % (m.group(1), word, m.group(2) or '')
@@ -2290,6 +2306,41 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
         body = ('已超历史常见区间，随时可能，但不宜当作近期事件'
                 if _beyond(_gu2, c) else '历史样本不足，暂不给时间')
         return lead + body + tail + mig
+
+    if fam == 'std' and r in (6, 5) and not _last(n, True, at):
+        _q = [x[1] for x in _shop_head(atd, r)]
+        if n in _q:
+            _pos = _q.index(n) + 1
+            if r == 6:
+                _relv = P._v2_ops().get(n, {}).get(srv.REL)
+                _c0 = (atd - _dd(_relv)).days if _relv else None
+                _span = _first_rhythm_span(atd, _pos, _c0)
+            else:
+                _span = _first_five_span(atd, n, r)
+            if _span and when:
+                _s0, _s1 = _span
+                _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
+                if r == 5:
+                    _s1 = _s1 + datetime.timedelta(days=WIN_PAD)
+                _stxt, _utxt = _mspan(_s0, _s1), when
+                _pre = '下次预计' if lead else '预计'
+                if _pos <= 3:
+                    body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
+                elif _pos <= 5 and _s0 <= _u0:
+                    body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
+                elif _pos <= 5:
+                    if _utxt == _stxt:
+                        body = _shop_same_txt(_utxt, '普通 UP', '首次进店', _pre)
+                    else:
+                        body = _shop_fork_txt(_utxt, _stxt, '普通 UP', '首次进店', _pre)
+                elif _u1 < _s0:
+                    body = '%s %s' % (_pre, _utxt)
+                elif _utxt == _stxt:
+                    body = '%s %s' % (_pre, _utxt)
+                else:
+                    body = ('首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s'
+                            % (_utxt, _stxt))
+                return lead + body + tail + mig
 
     ls = _cla_last(n, True, at) if fam == 'cla' and _is_cla_now(n, atd) else _last(n, True, at)
     sw = None
