@@ -10,9 +10,9 @@
       "全球服",
       "悠星服"
     ],
-    "modelVersion": "2026.12.25",
-    "modelCommit": "e591210",
-    "dataCommit": "e9f84a50ef3e2cbd1fe76af416523854988df017"
+    "modelVersion": "2026.12.25-2",
+    "modelCommit": "353e8fd",
+    "dataCommit": "f0fbabaa3c3805268c93b86f787275e4a41c1250"
   },
   "items": {
     "char_4179_monstr": {
@@ -73,7 +73,7 @@
       "charName": "予愿安洁莉娜",
       "rarity": 6,
       "op_type": "限定干员",
-      "next_up": "尚未实装（预计 2027 年 1 月实装）",
+      "next_up": "尚未实装（2027-01-11 实装）",
       "next_shop": "",
       "next_cla": "",
       "migrate": ""
@@ -370,7 +370,7 @@
       "charName": "嘉辛塔",
       "rarity": 5,
       "op_type": "标准干员",
-      "next_up": "尚未实装（预计 2027 年 1 月实装）",
+      "next_up": "尚未实装（2027-01-11 实装）",
       "next_shop": "从未进过店；预计 2027 年 12 月 ~ 2028 年 10 月",
       "next_cla": "",
       "migrate": "五星未迁入队列第 44 / 47 位，短期不会迁入"
@@ -1333,7 +1333,7 @@
       "charName": "珊比",
       "rarity": 6,
       "op_type": "标准干员",
-      "next_up": "尚未实装（预计 2027 年 1 月实装）",
+      "next_up": "尚未实装（2027-01-11 实装）",
       "next_shop": "从未进过店；预计 2028 年 3 月 ~ 2029 年 1 月",
       "next_cla": "",
       "migrate": "六星未迁入队列第 44 / 47 位，短期不会迁入"

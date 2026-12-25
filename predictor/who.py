@@ -1543,44 +1543,53 @@ def _rel_span(v, atd):
 def _not_yet(n, atd):
     """该员在本服**尚未实装**时返回一句实装时间文案（实装日期范围），否则 None。
 
-    · 限定干员：**照抄同期（同国服实装日）常驻干员的预计实装月份**
+    判定顺序（v2.3.72，用户 12-25：「像国际服的珊比这类干员，operators.json 里面已经
+    写入了国际服实装日期，单干员预测可以直接拿来用」）：
+    · **本服实装日已给出**（`operators.json` 的 `enReleaseDate` / `tcReleaseDate`）且在未来
+      ⇒ 直接用它（不精确到日，见方案 7.1）。**先于任何估算**——限定干员也一样，
+      原先限定分支抢在 rel 之前「照抄同期常驻」，自己明明有日期却被 sibling 盖住。
+    · 本服没有实装日 · 限定干员 ⇒ **照抄同期（同国服实装日）常驻干员的预计实装月份**
       （2026-12-19 用户定；限定与同批常驻历史 100% 同日实装）。
-    · 本服实装日已给出且在未来 ⇒ 用该月（不精确到日，见方案 7.1）
-    · 本服还没有实装日 ⇒ 用国服实装日 + 本服近 12 批实装滞后（p25~p75）估月份范围
+    · 本服没有实装日 · 非限定 ⇒ 用国服实装日 + 本服近 12 批实装滞后（p25~p75）估月份范围
     · 国服也还没实装 ⇒ 给国服月份
     """
     v = P._v2_ops().get(n) or {}
+    rel = v.get(srv.REL)
+    if rel:
+        rd = _dd(rel)
+        if rd > atd:
+            return '尚未实装（%s 实装）' % rd.isoformat()
+        return None
     if v.get('isLimited'):
         sc = v.get('scReleaseDate')
         if sc:
             sc10 = str(sc)[:10]
-            spans = []
+            sibs, spans, exact_rel = [], [], []
             for k, w in P._v2_ops().items():
                 if k == n or w.get('isLimited'):
                     continue
                 wsc = w.get('scReleaseDate')
                 if wsc and str(wsc)[:10] == sc10:
+                    sibs.append(w)
                     sp = _rel_span(w, atd)
                     if sp:
                         spans.append(sp)
+                    if w.get(srv.REL) and _dd(w.get(srv.REL)) > atd:
+                        exact_rel.append(_dd(w.get(srv.REL)))
+            if exact_rel and len(exact_rel) == len(sibs) and len(set(exact_rel)) == 1:
+                return '尚未实装（%s 实装）' % exact_rel[0].isoformat()
             if spans:
                 a = min(x[0] for x in spans)
                 b = max(x[1] for x in spans)
                 if b < atd:
                     return '尚未实装；已到本服实装窗口（等官方公布）'
                 return '尚未实装（预计 %s实装）' % _mspan(max(a, atd), b)
-    rel = v.get(srv.REL)
-    if rel:
-        rd = _dd(rel)
-        if rd > atd:
-            return '尚未实装（预计 %s实装）' % _mspan(rd, rd)
-        return None
     sc = v.get('scReleaseDate')
     if not sc:
         return None
     scd = _dd(sc)
     if atd < scd:
-        return '尚未实装（国服预计 %s实装）' % _mspan(scd, scd)
+        return '尚未实装（国服 %s 实装）' % scd.isoformat()
     st = _rel_lag()
     if not st:
         return '尚未实装；暂无实装日期'
