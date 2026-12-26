@@ -1857,6 +1857,160 @@ def _up_to_shop_gaps(fam, r, at):
     return g
 
 
+def _first_up_shop_gaps(r, atd):
+    """标准池「从未进店」首次进店路径的 **最后一次普通 UP → 首次进店** 间隔分布（v2.3.78）。
+
+    只取**首次**进店那条路径：该员有首次进店记录（< atd）、且那次首进之前出过普通 UP 时，
+    取「首进前最后一次普通 UP → 首次进店」的天数。
+    ⚠️ 不能复用 `_up_to_shop_gaps`：那支是**重复进店**路径（上次进店之后又 UP 过）、
+       且取首尾两段之和（SC 5★ 204/252/336），量级完全不同。
+
+    实测（三服 2023-06 起，at=2026-12-26；p10 即「最小可行间隔」G）：
+      SC 6★ n=69 p10 70 中位 128 p75 182；5★ n=88 p10 64 中位 126 p75 168
+      EN 6★ n=63 p10 56 中位 126 p75 178；5★ n=82 p10 56 中位 112 p75 140
+      TC 6★ n=61 p10 75 中位 140 p75 196；5★ n=77 p10 56 中位 110 p75 154
+    p10 随时间稳定（SC 6★ 2024-07 起一直是 70；5★ 64；EN 56；TC 6★ 56→70→75 缓升）。
+    """
+    key = ('firstupshop', r, _d(atd))
+    if key in _GAP:
+        return _GAP[key]
+    recs = _records()
+    ops = P._v2_ops()
+    g = []
+    for n, v in ops.items():
+        if v.get('rarity') != r or v.get('isLimited'):
+            continue
+        seq = sorted([x for x in recs.get(n, []) if x[1] in STD_POOLS], key=lambda x: x[0])
+        si = [i for i, x in enumerate(seq) if x[2]]
+        if not si:
+            continue
+        fs = seq[si[0]][0]
+        if fs >= atd:
+            continue
+        ups = [x[0] for x in seq[:si[0]] if not x[2]]
+        if not ups:
+            continue
+        gap = (fs - ups[-1]).days
+        if gap > 0:
+            g.append(gap)
+    g.sort()
+    _GAP[key] = g
+    return g
+
+
+def _first_fork(r, pos, s0, s1, u0, u1, atd):
+    """标准池「从未进店但露过面」的**首进岔路判定**——`next_up` 与 `next_shop` 共用（v2.3.76，v2.3.78 定稿）。
+
+    参数：s0/s1＝首进窗口**原值**（未补 pad；5★ 在内部补 `WIN_PAD`，与 next_shop 同窗）；
+          u0/u1＝普通 UP 窗口（u1 已含 `WIN_PAD`）。
+    返回 (mode, s_txt)：
+      · 'direct'：下次露面就是首次进店（下次进店也直接报此窗）——两种情形：
+          ① pos<=3；
+          ② pos 4~5 且 `s0<=u0`（首进窗先开）；
+          ③ **pos 4~5、u0<s0，但 `u0 + G > s0`**（普通 UP 最快也要 G 天后才可能发生，
+             那时首进窗已开——这一档实测 94~98% 是「先首进」，v2.3.78 起不再拆支）。
+      · 'fork'  ：4~5 位、`u0<s0` 且 `u0 + G <= s0`（普通 UP 确实来得及在首进之前出现）
+        ⇒ 两可，且**两路互斥、时间拉开**（见 `_first_shop_ctx` 的 X/Z）。
+      · 'fork6' ：pos≥6 且 `s0 < u1p + G`（v2.3.80）——下一次露面多就是普通 UP，
+        若首进窗起点还早于「普通 UP 窗右端 + G」，两窗并读会出现冷却过短的路径
+        ⇒ 也拆两支：X＝u 窗前半段、Y＝首进窗、Z＝`[X末+G, …]`（见 §6.0.1ap）。
+      · None    ：不适用（pos≥6 且首进窗已晚于 u1p+G / 窗口缺）。
+
+    返回 (mode, s_txt, G)：
+      · 'fork' 时 G = 首次路径「最后一次普通 UP → 首次进店」的 p10（最小可行间隔）；
+      · 其它 mode 时 G = None。
+
+    🔴 v2.3.78（用户 12-26：「怎么又改回去了？……下次UP 分支涉及进店时，下次进店也要有分支，
+      一一对应；而且『先 3~4 月普通 UP，再 4~6 月首次进店』两次 UP 距离太近」）——
+      v2.3.77 为撤 B 支把 fork 档普通 UP 支右端截到 s0（隐德来希 3~4 月 vs 首进 4~6 月），
+      但「3~4 月普通 UP → 4~6 月首次进店」两次露面仅隔 2~8 周，违反同员最短间隔
+      （首次路径 UP→首进 p10 56~75 天，见 `_first_up_shop_gaps`）；且 next_shop 只剩单窗，
+      与 next_up 的两支不是一一对应。
+      实测（三服 2023-06 起，fork 档按 `s0-u0` 分档，「先首进」占比）：
+        `u0+G <= s0`（普通 UP 窗真正在前）: SC 6★ 47% / 5★ 11% · EN 6★ 35% / 5★ 9% · TC 6★ 42% / 5★ 0%
+        `u0+G > s0`（普通 UP 来不及先开）:  SC 6★ 94% / 5★ 34% · EN 6★ 94% / 5★ 33% · TC 6★ 98% / 5★ 28%
+      ⇒ 分两档：来得及的拆两支（且 X 右端留出 G 天），来不及的直接报首进（与 next_shop 同窗）。
+    """
+    s1d = s1 + datetime.timedelta(days=WIN_PAD) if r == 5 else s1
+    if not u0 or not u1:
+        return (None, _mspan(s0, s1d), None)
+    g = _first_up_shop_gaps(r, atd)
+    G = g[min(len(g) - 1, int(len(g) * 0.10))] if g else 56
+    if pos > 5:
+        if s0 < u1 + datetime.timedelta(days=G):
+            return ('fork6', _mspan(s0, s1d), G)
+        return (None, _mspan(s0, s1d), None)
+    if pos <= 3 or s0 <= u0 or u0 + datetime.timedelta(days=G) > s0:
+        return ('direct', _mspan(s0, s1d), None)
+    return ('fork', _mspan(s0, s1d), G)
+
+
+def _first_shop_ctx(n, r, at, atd):
+    """标准池 · 从未进店 · 露过面 · 在首进队列 → 首进岔路上下文（v2.3.76，**两栏共用**）。
+
+    `next_up` 与 `next_shop` 都调它，判据只此一处（同 `_next_kind` 的纪律）。
+    返回 None（不适用）或 dict：
+      pos / s0 / s1 / s_txt / u0 / u1 / win / mode / nq
+      · mode=='fork' 时另给（v2.3.78）：
+        G     最小间隔（天）
+        x0,x1 普通 UP 支（next_up「要么 X普通 UP」）的日期区间＝`[u0, min(u1+pad, s0-G)]`
+        z0,z1 先UP 支的进店窗（next_shop「普通 UP 后在 Z进店」）＝`[s0, s1d+28]`
+      · mode=='fork6'（v2.3.80，pos≥6 且首进窗起点 < u1p+G）同样给 G/x0,x1/z0,z1，但取法不同：
+        x0,x1 ＝ u 窗前半段 `[u0, min(u0+(u1p−u0)/2, 首进窗首月上月末)]`（保证 X 末月 < Y 首月）；
+        z0,z1 ＝ `[max(s0, x1+G), max(s1d+28, x1+g75)]`；若 z0 与 s0 同月（B 支没把首进窗推后），
+        则把 `s_txt` 扩成并窗 `[s0, z1]`（next_up 的 Y 与 next_shop 的单窗都用它）。
+    """
+    if r not in (6, 5) or _last(n, True, at):
+        return None
+    if not _last(n, False, at):
+        return None
+    q = [x[1] for x in _shop_head(atd, r)]
+    if n not in q:
+        return None
+    pos = q.index(n) + 1
+    if r == 6:
+        relv = P._v2_ops().get(n, {}).get(srv.REL)
+        c0 = (atd - _dd(relv)).days if relv else None
+        span = _first_rhythm_span(atd, pos, c0)
+    else:
+        span = _first_five_span(atd, n, r)
+    if not span:
+        return None
+    lu = _last(n, False, at)
+    cu = (atd - lu[0]).days
+    win, _ns = _window('std', r, False, cu, atd)
+    if not win:
+        return None
+    s0, s1 = span
+    u0, u1 = _plus(atd, win[0]), _plus(atd, win[2])
+    mode, s_txt, G = _first_fork(r, pos, s0, s1, u0, u1 + datetime.timedelta(days=WIN_PAD), atd)
+    x0 = x1 = z0 = z1 = None
+    _merged = False
+    if mode == 'fork':
+        x0, x1 = u0, min(u1 + datetime.timedelta(days=WIN_PAD), s0 - datetime.timedelta(days=G))
+        z0, z1 = s0, (s1 + datetime.timedelta(days=WIN_PAD) if r == 5 else s1) + datetime.timedelta(days=28)
+    elif mode == 'fork6':
+        x0 = u0
+        x1 = u0 + datetime.timedelta(days=max(0, (u1 + datetime.timedelta(days=WIN_PAD) - u0).days // 2))
+        s1d = s1 + datetime.timedelta(days=WIN_PAD) if r == 5 else s1
+        _prev_end = datetime.date(s0.year, s0.month, 1) - datetime.timedelta(days=1)
+        if _prev_end >= u0:
+            x1 = min(x1, _prev_end)
+        gg = _first_up_shop_gaps(r, atd)
+        g75 = gg[min(len(gg) - 1, int(len(gg) * 0.75))] if gg else G
+        z0 = x1 + datetime.timedelta(days=G)
+        if z0 < s0:
+            z0 = s0
+        z1 = max(s1d + datetime.timedelta(days=28), x1 + datetime.timedelta(days=g75))
+        if z0.year == s0.year and z0.month == s0.month:
+            z0 = s0
+            s_txt = _mspan(s0, z1)
+            _merged = True
+        z1 = max(z1, s1d)
+    return dict(pos=pos, s0=s0, s1=s1, s_txt=s_txt, u0=u0, u1=u1, win=win,
+                mode=mode, nq=len(q), G=G, x0=x0, x1=x1, z0=z0, z1=z1, merged=_merged)
+
+
 def _shop_via_span(win, atd, fam, r):
     """B 支的进店窗（日期区间）：**露面窗 + 普通UP→进店间隔**。
 
@@ -2307,40 +2461,35 @@ def _txt_up_core(n, r, at, kind, cla, _no_mig=False, _cut=None, _floor=None):
                 if _beyond(_gu2, c) else '历史样本不足，暂不给时间')
         return lead + body + tail + mig
 
-    if fam == 'std' and r in (6, 5) and not _last(n, True, at):
-        _q = [x[1] for x in _shop_head(atd, r)]
-        if n in _q:
-            _pos = _q.index(n) + 1
-            if r == 6:
-                _relv = P._v2_ops().get(n, {}).get(srv.REL)
-                _c0 = (atd - _dd(_relv)).days if _relv else None
-                _span = _first_rhythm_span(atd, _pos, _c0)
-            else:
-                _span = _first_five_span(atd, n, r)
-            if _span and when:
-                _s0, _s1 = _span
-                _u0, _u1 = _plus(atd, win[0]), _plus(atd, win[2])
-                if r == 5:
-                    _s1 = _s1 + datetime.timedelta(days=WIN_PAD)
-                _stxt, _utxt = _mspan(_s0, _s1), when
-                _pre = '下次预计' if lead else '预计'
-                if _pos <= 3:
-                    body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
-                elif _pos <= 5 and _s0 <= _u0:
-                    body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
-                elif _pos <= 5:
-                    if _utxt == _stxt:
-                        body = _shop_same_txt(_utxt, '普通 UP', '首次进店', _pre)
+    if fam == 'std' and when:
+        _fc = _first_shop_ctx(n, r, at, atd)
+        if _fc:
+            _pos = _fc['pos']
+            _stxt, _utxt = _fc['s_txt'], when
+            _pre = '下次预计' if lead else '预计'
+            if _fc['mode'] == 'direct':
+                body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
+            elif _fc['mode'] in ('fork', 'fork6'):
+                _x0, _x1 = _fc['x0'], _fc['x1']
+                if _cut is not None or _floor is not None:
+                    if _cut is not None:
+                        _x1 = min(_x1, _d(_cut))
+                    if _floor is not None:
+                        _x0 = max(_x0, _d(_floor))
+                _xt = _mspan(_x0, _x1) if _x0 <= _x1 else None
+                _shop_word = '直接首次进店'
+                if _xt is None:
+                    if _fc['mode'] == 'fork6':
+                        body = '%s %s' % (_pre, _utxt)
                     else:
-                        body = _shop_fork_txt(_utxt, _stxt, '普通 UP', '首次进店', _pre)
-                elif _u1 < _s0:
-                    body = '%s %s' % (_pre, _utxt)
-                elif _utxt == _stxt:
-                    body = '%s %s' % (_pre, _utxt)
+                        body = '%s %s（大概率为首次进店）' % (_pre, _stxt)
+                elif _xt == _stxt:
+                    body = _shop_same_txt(_xt, '普通 UP', _shop_word, _pre)
                 else:
-                    body = ('首次进店前多半会先有一次普通 UP（预计在 %s），首次进店要等到 %s'
-                            % (_utxt, _stxt))
-                return lead + body + tail + mig
+                    body = _shop_fork_txt(_xt, _stxt, '普通 UP', _shop_word, _pre)
+            else:
+                body = '%s %s' % (_pre, _utxt)
+            return lead + body + tail + mig
 
     ls = _cla_last(n, True, at) if fam == 'cla' and _is_cla_now(n, atd) else _last(n, True, at)
     sw = None
@@ -2531,6 +2680,17 @@ def _txt_shop_core(n, r, at, kind, _no_mig=False, _no_shift=False, _floor=None):
         lead = '迁入中坚后尚未进过店；' if (fam == 'cla' and _is_cla_now(n, atd)) else '从未进过店；'
         never = True
     if never and c is not None and not _cla_win:
+        if fam == 'std' and r in (6, 5):
+            _fc = _first_shop_ctx(n, r, at, atd)
+            if _fc and _fc['mode'] in ('fork', 'fork6'):
+                _pre2 = ('首进队首；' if _fc['pos'] == 1 else
+                         '首进队列第 %d / %d 位；' % (_fc['pos'], _fc['nq']))
+                _a_txt = _fc['s_txt']
+                _z_txt = _mspan(_fc['z0'], _fc['z1'])
+                if _a_txt == _z_txt:
+                    return _pre2 + '预计在 %s首次进店' % _a_txt + mig
+                return (_pre2 + '预计要么在 %s直接首次进店；要么普通 UP 后在 %s首次进店'
+                        % (_a_txt, _z_txt)) + mig
         if r == 6 and fam == 'std':
             txt = _txt_first_rhythm(n, atd, c)
             if txt:
