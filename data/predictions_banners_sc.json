@@ -1,0 +1,817 @@
+{
+  "20261008_double_0195": {
+    "scName": "常驻标准寻访195",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-10-08",
+    "endDate": "2026-10-22",
+    "upOperators": [
+      {
+        "scCharName": "斥罪",
+        "charId": "char_4065_judge",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "左乐",
+        "charId": "char_4121_zuole",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261015_classic_0076": {
+    "type": "classic",
+    "startDate": "2026-10-15",
+    "endDate": "2026-10-29",
+    "upOperators": [
+      {
+        "scCharName": "卡涅利安",
+        "charId": "char_426_billro",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "黑键",
+        "charId": "char_4046_ebnhlz",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "凯尔希",
+        "charId": "char_003_kalts",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "莫斯提马",
+        "charId": "char_213_mostma",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "桑葚",
+        "charId": "char_473_mberry",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "掠风",
+        "charId": "char_433_windft",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "红",
+        "charId": "char_144_red",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "拉普兰德",
+        "charId": "char_140_whitew",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "四月",
+        "charId": "char_365_aprl",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "scName": "常驻中坚寻访76",
+    "enName": null
+  },
+  "20261022_double_0196": {
+    "scName": "常驻标准寻访196",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-10-22",
+    "endDate": "2026-11-05",
+    "upOperators": [
+      {
+        "scCharName": "妮芙",
+        "charId": "char_4146_nymph",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "薇薇安娜",
+        "charId": "char_4098_vvana",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "白铁",
+        "charId": "char_4072_ironmn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "圣约送葬人",
+        "charId": "char_1032_excu2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "波卜",
+        "charId": "char_487_bobb",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "刺玫",
+        "charId": "char_494_vendla",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "子月",
+        "charId": "char_4014_lunacu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "但书",
+        "charId": "char_4032_provs",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261029_classic_0077": {
+    "type": "classic",
+    "startDate": "2026-10-29",
+    "endDate": "2026-11-12",
+    "upOperators": [
+      {
+        "scCharName": "阿",
+        "charId": "char_225_haak",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "山",
+        "charId": "char_264_f12yin",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "莫斯提马",
+        "charId": "char_213_mostma",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "赫拉格",
+        "charId": "char_188_helage",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "守林人",
+        "charId": "char_158_milu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "卡夫卡",
+        "charId": "char_214_kafka",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "布洛卡",
+        "charId": "char_356_broca",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "普罗旺斯",
+        "charId": "char_145_prove",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "拉普兰德",
+        "charId": "char_140_whitew",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "scName": "常驻中坚寻访77",
+    "enName": null
+  },
+  "20261105_double_0197": {
+    "scName": "常驻标准寻访197",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-11-05",
+    "endDate": "2026-11-19",
+    "upOperators": [
+      {
+        "scCharName": "薇薇安娜",
+        "charId": "char_4098_vvana",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "赫德雷",
+        "charId": "char_4088_hodrer",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "阿斯卡纶",
+        "charId": "char_4132_ascln",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "白铁",
+        "charId": "char_4072_ironmn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "深律",
+        "charId": "char_4109_baslin",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "但书",
+        "charId": "char_4032_provs",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "刺玫",
+        "charId": "char_494_vendla",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "蒂比",
+        "charId": "char_4191_tippi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261119_double_0198": {
+    "scName": "常驻标准寻访198",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-11-19",
+    "endDate": "2026-12-03",
+    "upOperators": [
+      {
+        "scCharName": "娜仁图亚",
+        "charId": "char_4138_narant",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "赫德雷",
+        "charId": "char_4088_hodrer",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "谬因",
+        "charId": "char_4229_aphris",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "阿斯卡纶",
+        "charId": "char_4132_ascln",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "裁度",
+        "charId": "char_4155_talr",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "嘉辛塔",
+        "charId": "char_4237_jcinta",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "乌啾",
+        "charId": "char_4224_turdus",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "衡沙",
+        "charId": "char_4140_lasher",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261126_classic_0078": {
+    "type": "classic",
+    "startDate": "2026-11-26",
+    "endDate": "2026-12-10",
+    "upOperators": [
+      {
+        "scCharName": "刻俄柏",
+        "charId": "char_2013_cerber",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "山",
+        "charId": "char_264_f12yin",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "黑键",
+        "charId": "char_4046_ebnhlz",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "澄闪",
+        "charId": "char_377_gdglow",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "卡夫卡",
+        "charId": "char_214_kafka",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "守林人",
+        "charId": "char_158_milu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "布洛卡",
+        "charId": "char_356_broca",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "拉普兰德",
+        "charId": "char_140_whitew",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "风丸",
+        "charId": "char_4016_kazema",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "scName": "常驻中坚寻访78",
+    "enName": null
+  },
+  "20261203_double_0199": {
+    "scName": "常驻标准寻访199",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-03",
+    "endDate": "2026-12-17",
+    "upOperators": [
+      {
+        "scCharName": "赫德雷",
+        "charId": "char_4088_hodrer",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "伊内丝",
+        "charId": "char_4087_ines",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "谬因",
+        "charId": "char_4229_aphris",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "圣约送葬人",
+        "charId": "char_1032_excu2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "温米",
+        "charId": "char_4081_warmy",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "铎铃",
+        "charId": "char_4083_chimes",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "杏仁",
+        "charId": "char_4105_almond",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "衡沙",
+        "charId": "char_4140_lasher",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "子月",
+        "charId": "char_4014_lunacu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261210_classic_0079": {
+    "type": "classic",
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-24",
+    "upOperators": [
+      {
+        "scCharName": "嵯峨",
+        "charId": "char_362_saga",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "卡涅利安",
+        "charId": "char_426_billro",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "澄闪",
+        "charId": "char_377_gdglow",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "赫拉格",
+        "charId": "char_188_helage",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "守林人",
+        "charId": "char_158_milu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "慑砂",
+        "charId": "char_379_sesa",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "风丸",
+        "charId": "char_4016_kazema",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "濯尘芙蓉",
+        "charId": "char_1024_hbisc2",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "芙兰卡",
+        "charId": "char_106_franka",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "scName": "常驻中坚寻访79",
+    "enName": null
+  },
+  "20261217_double_0200": {
+    "scName": "常驻标准寻访200",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-17",
+    "endDate": "2026-12-31",
+    "upOperators": [
+      {
+        "scCharName": "赫德雷",
+        "charId": "char_4088_hodrer",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "维娜·维多利亚",
+        "charId": "char_1019_siege2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "圣约送葬人",
+        "charId": "char_1032_excu2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "白铁",
+        "charId": "char_4072_ironmn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "特克诺",
+        "charId": "char_4164_tecno",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "铎铃",
+        "charId": "char_4083_chimes",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "烈夏",
+        "charId": "char_194_leto",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "衡沙",
+        "charId": "char_4140_lasher",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "嘉辛塔",
+        "charId": "char_4237_jcinta",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20261231_double_0201": {
+    "scName": "常驻标准寻访201",
+    "enName": null,
+    "type": "double",
+    "startDate": "2026-12-31",
+    "endDate": "2027-01-14",
+    "upOperators": [
+      {
+        "scCharName": "伊内丝",
+        "charId": "char_4087_ines",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "锏",
+        "charId": "char_4116_blkkgt",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "圣约送葬人",
+        "charId": "char_1032_excu2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "白铁",
+        "charId": "char_4072_ironmn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "特克诺",
+        "charId": "char_4164_tecno",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "铎铃",
+        "charId": "char_4083_chimes",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "烈夏",
+        "charId": "char_194_leto",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "衡沙",
+        "charId": "char_4140_lasher",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "风絮",
+        "charId": "char_4222_taraxa",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
+  "20270107_classic_0080": {
+    "type": "classic",
+    "startDate": "2027-01-07",
+    "endDate": "2027-01-21",
+    "upOperators": [
+      {
+        "scCharName": "卡涅利安",
+        "charId": "char_426_billro",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "泥岩",
+        "charId": "char_311_mudrok",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "澄闪",
+        "charId": "char_377_gdglow",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "号角",
+        "charId": "char_4039_horn",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "华法琳",
+        "charId": "char_171_bldsk",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "慑砂",
+        "charId": "char_379_sesa",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "芙兰卡",
+        "charId": "char_106_franka",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "星极",
+        "charId": "char_274_astesi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "洛洛",
+        "charId": "char_4040_rockr",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ],
+    "scName": "常驻中坚寻访80",
+    "enName": null
+  }
+}
