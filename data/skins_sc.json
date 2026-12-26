@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-26",
   "source": "https://prts.wiki",
   "skins": [
     {
@@ -4884,6 +4884,14 @@
           "note": "",
           "longTime": false,
           "seq": 2
+        },
+        {
+          "kind": "复刻",
+          "start": "2026-12-23",
+          "end": "2027-01-20",
+          "note": "",
+          "longTime": false,
+          "seq": 3
         }
       ],
       "dynamic": true,
@@ -4910,6 +4918,14 @@
           "end": "2026-01-20",
           "note": "",
           "longTime": false
+        },
+        {
+          "kind": "复刻",
+          "start": "2026-12-23",
+          "end": "2027-01-20",
+          "note": "",
+          "longTime": false,
+          "seq": 1
         }
       ],
       "dynamic": false,
@@ -4939,6 +4955,58 @@
         }
       ],
       "dynamic": true,
+      "warnings": []
+    },
+    {
+      "scCharName": "逻各斯",
+      "charId": "char_4133_logos",
+      "skinIndex": 2,
+      "name": "栖玄羽",
+      "group": "忒斯特收藏/XXIII",
+      "series": "忒斯特收藏",
+      "isCrossover": false,
+      "obtain": [
+        "源石购买"
+      ],
+      "obtainRaw": "采购中心",
+      "firstPrice": 21,
+      "firstPriceUnit": null,
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-20",
+          "note": "",
+          "longTime": false
+        }
+      ],
+      "dynamic": true,
+      "warnings": []
+    },
+    {
+      "scCharName": "阿斯卡纶",
+      "charId": "char_4132_ascln",
+      "skinIndex": 2,
+      "name": "驻玉台",
+      "group": "忒斯特收藏/XXIII",
+      "series": "忒斯特收藏",
+      "isCrossover": false,
+      "obtain": [
+        "源石购买"
+      ],
+      "obtainRaw": "采购中心",
+      "firstPrice": 18,
+      "firstPriceUnit": null,
+      "onShelf": [
+        {
+          "kind": "首发",
+          "start": "2026-12-23",
+          "end": "2027-01-20",
+          "note": "",
+          "longTime": false
+        }
+      ],
+      "dynamic": false,
       "warnings": []
     },
     {
