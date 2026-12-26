@@ -1,6 +1,6 @@
 {
   "meta": {
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-27",
     "server": "sc",
     "serverName": [
       "国服",
@@ -9,7 +9,7 @@
     ],
     "modelVersion": "2026.12.26-7",
     "modelCommit": "ef61b3c",
-    "dataCommit": "e3ca9772d6b9623cf96f29950215d6918b9cd3bf"
+    "dataCommit": "9fc5badd9f7ce4a1b9eb4873b2ef1a9827fe1fdb"
   },
   "items": {
     "char_4179_monstr": {
@@ -143,7 +143,7 @@
       "rarity": 5,
       "op_type": "标准干员",
       "next_up": "预计 2027 年 2~5 月",
-      "next_shop": "首进队列第 18 / 22 位；预计 2027 年 10 月 ~ 2028 年 7 月",
+      "next_shop": "首进队列第 18 / 22 位；预计 2027 年 11 月 ~ 2028 年 7 月",
       "next_cla": "",
       "migrate": "五星未迁入队列第 43 / 47 位，短期不会迁入"
     },

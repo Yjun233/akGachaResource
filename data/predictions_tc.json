@@ -1,13 +1,13 @@
 {
   "meta": {
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-27",
     "server": "tc",
     "serverName": [
       "繁中服"
     ],
     "modelVersion": "2026.12.26-7",
     "modelCommit": "ef61b3c",
-    "dataCommit": "e3ca9772d6b9623cf96f29950215d6918b9cd3bf"
+    "dataCommit": "9fc5badd9f7ce4a1b9eb4873b2ef1a9827fe1fdb"
   },
   "items": {
     "char_4179_monstr": {
@@ -1994,8 +1994,8 @@
       "charName": "阿罗玛",
       "rarity": 5,
       "op_type": "标准干员",
-      "next_up": "预计 2027 年 1~4 月（大概率为首次进店）",
-      "next_shop": "首进队列第 3 / 26 位；预计 2027 年 1~4 月",
+      "next_up": "预计 2027 年 2~4 月（大概率为首次进店）",
+      "next_shop": "首进队列第 3 / 26 位；预计 2027 年 2~4 月",
       "next_cla": "",
       "migrate": "五星未迁入队列第 19 / 47 位，约 2029 年 11 月前后迁入（按每批约 8 位外推）"
     },

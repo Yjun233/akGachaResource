@@ -1,6 +1,6 @@
 {
   "meta": {
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-27",
     "server": "en",
     "serverName": [
       "国际服",
@@ -12,7 +12,7 @@
     ],
     "modelVersion": "2026.12.26-7",
     "modelCommit": "ef61b3c",
-    "dataCommit": "e3ca9772d6b9623cf96f29950215d6918b9cd3bf"
+    "dataCommit": "9fc5badd9f7ce4a1b9eb4873b2ef1a9827fe1fdb"
   },
   "items": {
     "char_4179_monstr": {
