@@ -50,7 +50,7 @@
   "predictions": {
     "asOf": "2026-12-27",
     "modelVersion": "2026.12.26-7",
-    "modelCommit": "ef61b3c"
+    "modelCommit": "2c1d21b"
   },
   "defaultServer": "sc",
   "servers": [

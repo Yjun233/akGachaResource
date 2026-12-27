@@ -647,6 +647,78 @@
       }
     ]
   },
+  "20270112_double_0172": {
+    "scName": "常驻标准寻访172",
+    "enName": null,
+    "type": "double",
+    "startDate": "2027-01-12",
+    "endDate": "2027-01-26",
+    "upOperators": [
+      {
+        "scCharName": "霍尔海雅",
+        "charId": "char_4027_heyak",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "玛恩纳",
+        "charId": "char_4064_mlynar",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "缇缇",
+        "charId": "char_4056_titi",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "阿斯卡纶",
+        "charId": "char_4132_ascln",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "洋灰",
+        "charId": "char_464_cement",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "铎铃",
+        "charId": "char_4083_chimes",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "刺玫",
+        "charId": "char_494_vendla",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "吉星",
+        "charId": "char_4203_kichi",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "聆音",
+        "charId": "char_4187_graceb",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
+  },
   "20270121_classic_0061": {
     "type": "classic",
     "startDate": "2027-01-21",

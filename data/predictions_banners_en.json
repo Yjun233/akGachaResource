@@ -934,5 +934,77 @@
     ],
     "scName": "常驻中坚寻访69",
     "enName": null
+  },
+  "20270115_double_0184": {
+    "scName": "常驻标准寻访184",
+    "enName": null,
+    "type": "double",
+    "startDate": "2027-01-15",
+    "endDate": "2027-01-29",
+    "upOperators": [
+      {
+        "scCharName": "逻各斯",
+        "charId": "char_4133_logos",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "涤火杰西卡",
+        "charId": "char_1034_jesca2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "圣约送葬人",
+        "charId": "char_1032_excu2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "莱伊",
+        "charId": "char_4117_ray",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "寒檀",
+        "charId": "char_341_sntlla",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "子月",
+        "charId": "char_4014_lunacu",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "明椒",
+        "charId": "char_4071_peper",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "聆音",
+        "charId": "char_4187_graceb",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "寻澜",
+        "charId": "char_4052_surfer",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }
