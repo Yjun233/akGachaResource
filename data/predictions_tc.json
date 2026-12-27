@@ -1,13 +1,13 @@
 {
   "meta": {
-    "asOf": "2026-12-27",
+    "asOf": "2026-12-28",
     "server": "tc",
     "serverName": [
       "繁中服"
     ],
     "modelVersion": "2026.12.26-7",
     "modelCommit": "2c1d21b",
-    "dataCommit": "853fe4c27d8e1b4acab3bc38e7c2928b6848eb82"
+    "dataCommit": "f7d042f7d74bf13f1648bbdcc1a5aebdd57b02db"
   },
   "items": {
     "char_4179_monstr": {
