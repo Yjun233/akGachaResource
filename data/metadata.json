@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25",
-  "enGeneratedAt": "2026-12-24",
+  "generatedAt": "2026-12-31",
+  "enGeneratedAt": "2026-12-31",
   "tcGeneratedAt": "2026-12-24",
   "cla": {
     "source": "https://github.com/ArknightsAssets/ArknightsGamedata",
@@ -35,12 +35,12 @@
   "custom": {
     "source": "金山文档·自定义卡池（AirScript 云端读取）",
     "sc": {
-      "generatedAt": "2026-12-23",
-      "count": 1
+      "generatedAt": "2026-12-31",
+      "count": 0
     },
     "en": {
-      "generatedAt": "2026-12-24",
-      "count": 1
+      "generatedAt": "2026-12-31",
+      "count": 0
     },
     "tc": {
       "generatedAt": "2026-12-24",
@@ -58,17 +58,17 @@
       "id": "sc",
       "label": "国服",
       "available": true,
-      "bannerCount": 354,
+      "bannerCount": 355,
       "earliestBanner": "2019-04-30",
-      "latestBanner": "2026-12-17"
+      "latestBanner": "2026-12-31"
     },
     {
       "id": "en",
       "label": "国际服",
       "available": true,
-      "bannerCount": 326,
+      "bannerCount": 327,
       "earliestBanner": "2020-01-16",
-      "latestBanner": "2026-12-26"
+      "latestBanner": "2027-01-01"
     },
     {
       "id": "tc",

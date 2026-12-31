@@ -14079,5 +14079,49 @@
     ],
     "rerunKind": "复刻",
     "canRerun": false
+  },
+  "20270101_double_0183": {
+    "scName": "常驻标准寻访183",
+    "enName": null,
+    "type": "double",
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-15",
+    "upOperators": [
+      {
+        "scCharName": "焰影苇草",
+        "charId": "char_1020_reed2",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "缇缇",
+        "charId": "char_4056_titi",
+        "rarity": 6,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "渡桥",
+        "charId": "char_4147_mitm",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": true
+      },
+      {
+        "scCharName": "洋灰",
+        "charId": "char_464_cement",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      },
+      {
+        "scCharName": "诺威尔",
+        "charId": "char_4173_nowell",
+        "rarity": 5,
+        "isLimited": false,
+        "isShop": false
+      }
+    ]
   }
 }
