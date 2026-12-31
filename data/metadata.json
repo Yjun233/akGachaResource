@@ -48,7 +48,7 @@
     }
   },
   "predictions": {
-    "asOf": "2026-12-31",
+    "asOf": "2027-01-01",
     "modelVersion": "2026.12.26-7",
     "modelCommit": "2c1d21b"
   },
